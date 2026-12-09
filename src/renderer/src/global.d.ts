@@ -35,7 +35,30 @@ export interface AppSettingsPayload {
   autoDeleteArchive: boolean
 }
 
+export interface UpdateStatePayload {
+  status:
+    | 'dev'
+    | 'idle'
+    | 'checking'
+    | 'available'
+    | 'not-available'
+    | 'downloading'
+    | 'downloaded'
+    | 'error'
+  version?: string
+  percent?: number
+  message?: string
+}
+
 export interface GameVaultApi {
+  updater: {
+    version: () => Promise<string>
+    status: () => Promise<UpdateStatePayload>
+    check: () => Promise<UpdateStatePayload>
+    download: () => Promise<UpdateStatePayload>
+    install: () => Promise<boolean>
+    onStatus: (callback: (state: UpdateStatePayload) => void) => () => void
+  }
   settings: {
     get: () => Promise<AppSettingsPayload>
     update: (patch: Partial<AppSettingsPayload>) => Promise<AppSettingsPayload>

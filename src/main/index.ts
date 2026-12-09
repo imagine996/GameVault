@@ -15,6 +15,7 @@ import { spawn } from 'node:child_process'
 import { DownloadManager } from './download/manager'
 import { GameLibrary } from './library'
 import { AppSettingsStore, type AppSettings } from './settings'
+import { initUpdater, registerUpdaterIpc } from './updater'
 
 const bootLogPath = process.env['GAMEVAULT_BOOT_LOG']
 function bootLog(message: string): void {
@@ -486,7 +487,9 @@ async function bootstrap(): Promise<void> {
   }
 
   registerIpc()
+  registerUpdaterIpc(() => mainWindow)
   createWindow()
+  initUpdater(() => mainWindow)
   bootLog('window created')
 
   const testSpeedLimit = Number(process.env['GAMEVAULT_TEST_SPEED_LIMIT'] ?? 0)

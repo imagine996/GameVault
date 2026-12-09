@@ -9,6 +9,7 @@ import { LibraryPage } from './components/LibraryPage'
 import { SearchPage } from './components/SearchPage'
 import { RepairDialog } from './components/RepairDialog'
 import { Toast } from './components/Toast'
+import { UpdatePrompt } from './components/UpdatePrompt'
 import { games, type Game } from './data/games'
 import { discoverCover, discoverGames } from './data/discover'
 import { sourceRating } from './data/source'
@@ -571,6 +572,7 @@ export default function App() {
       </div>
 
       <Toast message={toast} />
+      <UpdatePrompt />
       {repairTarget && (
         <RepairDialog
           game={repairTarget}

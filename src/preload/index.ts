@@ -1,6 +1,18 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 const api = {
+  updater: {
+    version: () => ipcRenderer.invoke('update:version'),
+    status: () => ipcRenderer.invoke('update:status'),
+    check: () => ipcRenderer.invoke('update:check'),
+    download: () => ipcRenderer.invoke('update:download'),
+    install: () => ipcRenderer.invoke('update:install'),
+    onStatus: (callback: (state: unknown) => void) => {
+      const handler = (_event: unknown, state: unknown) => callback(state)
+      ipcRenderer.on('update:status', handler)
+      return () => ipcRenderer.removeListener('update:status', handler)
+    },
+  },
   window: {
     minimize: () => ipcRenderer.send('window:minimize'),
     toggleMaximize: () => ipcRenderer.send('window:toggle-maximize'),

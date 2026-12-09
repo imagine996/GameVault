@@ -1,6 +1,6 @@
 {
   "name": "gamevault",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "GameVault — desktop game library with an open-source download engine",
   "main": "./out/main/index.js",
   "author": "imagine996",
@@ -22,6 +22,7 @@
     "dist:publish": "npm run build && electron-builder --win --x64 --ia32 --publish always"
   },
   "dependencies": {
+    "electron-updater": "^6.6.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

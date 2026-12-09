@@ -17,6 +17,7 @@ import './styles/floating.css'
 import './styles/search.css'
 import './styles/discussion.css'
 import './styles/repair.css'
+import './styles/update.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
