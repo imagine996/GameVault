@@ -7,6 +7,7 @@ import {
   type DiscoverGame,
 } from '../data/discover'
 import { gameDataSource, sourceRating } from '../data/source'
+import { ResourcePanel } from './ResourcePanel'
 import {
   discoverRequirements,
   requirementFields,
@@ -41,6 +42,7 @@ export function DiscoverPage({ query, notify, onOpenLibrary }: DiscoverPageProps
   const [sort, setSort] = useState<SortKey>('popular')
   const [heroIndex, setHeroIndex] = useState(0)
   const [detail, setDetail] = useState<DiscoverGame | null>(null)
+  const [resourceOpen, setResourceOpen] = useState(false)
   const [wishlist, setWishlist] = useState<Set<string>>(new Set())
 
   const featured = useMemo(
@@ -209,6 +211,9 @@ export function DiscoverPage({ query, notify, onOpenLibrary }: DiscoverPageProps
               <strong>{detailRating ?? '—'}</strong>
               <span>{gameDataSource.ratingLabel} 评分</span>
             </div>
+            <button className="discover-detail-get" onClick={() => setResourceOpen(true)}>
+              获取资源
+            </button>
             <button
               className="discover-detail-store"
               onClick={() =>
@@ -231,6 +236,15 @@ export function DiscoverPage({ query, notify, onOpenLibrary }: DiscoverPageProps
             </button>
           </aside>
         </div>
+
+        {resourceOpen && (
+          <ResourcePanel
+            gameId={detail.id}
+            gameName={detail.name}
+            notify={notify}
+            onClose={() => setResourceOpen(false)}
+          />
+        )}
       </div>
     )
   }

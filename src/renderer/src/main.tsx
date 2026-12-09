@@ -10,6 +10,7 @@ import './styles/settings.css'
 import './styles/discover.css'
 import './styles/downloads.css'
 import './styles/polish.css'
+import './styles/resources.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

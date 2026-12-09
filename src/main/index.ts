@@ -242,6 +242,16 @@ function createWindow(): void {
             )
             await new Promise((resolve) => setTimeout(resolve, 500))
           }
+          if (process.env['GAMEVAULT_RESOURCE_PANEL'] === '1') {
+            await mainWindow.webContents.executeJavaScript(
+              "document.querySelector('.discover-card')?.click()",
+            )
+            await new Promise((resolve) => setTimeout(resolve, 400))
+            await mainWindow.webContents.executeJavaScript(
+              "document.querySelector('.discover-detail-get')?.click()",
+            )
+            await new Promise((resolve) => setTimeout(resolve, 800))
+          }
           if (process.env['GAMEVAULT_SCREENSHOT_DRAWER'] === '1') {
             await mainWindow.webContents.executeJavaScript(
               "document.querySelector('.download-btn')?.click()",

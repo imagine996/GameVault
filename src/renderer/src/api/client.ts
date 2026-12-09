@@ -1,0 +1,158 @@
+export const API_BASE_URL = 'https://gameapi.popolili.com'
+
+const SESSION_KEY = 'gamevault.auth.session'
+
+export interface AuthUser {
+  id: string
+  email: string
+  createdAt?: string
+}
+
+export interface AuthSession {
+  token: string
+  user: AuthUser
+}
+
+export interface ResourceItem {
+  id: string
+  game_id: string
+  game_name: string | null
+  title: string
+  url: string
+  provider: string
+  note: string | null
+  submitted_by: string
+  status: string
+  reject_reason: string | null
+  created_at: string
+  reviewed_at: string | null
+  useful: number
+  avoid: number
+  opened: boolean
+  myVote: 'useful' | 'avoid' | null
+}
+
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit & { token?: string | null } = {},
+): Promise<T> {
+  const { token, headers, ...rest } = options
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...rest,
+      headers: {
+        ...(rest.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    })
+  } catch {
+    throw new ApiError('无法连接资源服务器，请检查网络', 0)
+  }
+
+  const payload = (await response.json().catch(() => ({}))) as {
+    error?: string
+    [key: string]: unknown
+  }
+  if (!response.ok) {
+    throw new ApiError(payload.error || `请求失败（${response.status}）`, response.status)
+  }
+  return payload as T
+}
+
+export function getSession(): AuthSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as AuthSession
+    return parsed?.token ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export function setSession(session: AuthSession): void {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+}
+
+export function clearSession(): void {
+  localStorage.removeItem(SESSION_KEY)
+}
+
+export async function register(email: string, password: string): Promise<AuthSession> {
+  const result = await request<{ token: string; user: AuthUser }>('/v1/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  })
+  return { token: result.token, user: result.user }
+}
+
+export async function login(email: string, password: string): Promise<AuthSession> {
+  const result = await request<{ token: string; user: AuthUser }>('/v1/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  })
+  return { token: result.token, user: result.user }
+}
+
+export async function logout(token: string): Promise<void> {
+  await request('/v1/auth/logout', { method: 'POST', token })
+}
+
+export async function listResources(
+  gameId: string,
+  token?: string | null,
+): Promise<ResourceItem[]> {
+  const result = await request<{ resources: ResourceItem[] }>(
+    `/v1/games/${encodeURIComponent(gameId)}/resources`,
+    { token },
+  )
+  return result.resources
+}
+
+export async function createResource(
+  gameId: string,
+  gameName: string,
+  title: string,
+  url: string,
+  note: string,
+  token: string,
+): Promise<void> {
+  await request('/v1/resources', {
+    method: 'POST',
+    token,
+    body: JSON.stringify({ gameId, gameName, title, url, note }),
+  })
+}
+
+export async function openResource(
+  id: string,
+  token: string,
+): Promise<{ url: string }> {
+  return request<{ url: string }>(`/v1/resources/${encodeURIComponent(id)}/open`, {
+    method: 'POST',
+    token,
+  })
+}
+
+export async function voteResource(
+  id: string,
+  value: 'useful' | 'avoid',
+  token: string,
+): Promise<{ useful: number; avoid: number; myVote: 'useful' | 'avoid' }> {
+  return request(`/v1/resources/${encodeURIComponent(id)}/vote`, {
+    method: 'POST',
+    token,
+    body: JSON.stringify({ value }),
+  })
+}

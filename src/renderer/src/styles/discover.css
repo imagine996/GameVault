@@ -733,12 +733,24 @@
   color: #f0d5a2;
 }
 
+.discover-detail-get,
 .discover-detail-store,
 .discover-detail-fav,
 .discover-detail-download {
   height: 36px;
   border-radius: 6px;
   font-size: 12px;
+}
+
+.discover-detail-get {
+  border: 1px solid rgba(222, 184, 112, 0.55);
+  background: #c7a66a;
+  color: #211910;
+  font-weight: 650;
+}
+
+.discover-detail-get:hover {
+  background: #d8b77b;
 }
 
 .discover-detail-store {
