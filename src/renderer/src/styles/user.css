@@ -1,7 +1,17 @@
+.top-btn-bell svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .user-wrap {
   position: relative;
   flex: 0 0 auto;
-  margin-left: 3px;
+  margin: 0 3px;
   -webkit-app-region: no-drag;
 }
 
