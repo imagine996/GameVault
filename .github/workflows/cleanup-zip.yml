@@ -1,0 +1,35 @@
+name: Remove portable ZIP assets
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete ZIP assets from releases
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100,
+            })
+            for (const release of releases) {
+              for (const asset of release.assets) {
+                if (asset.name.toLowerCase().endsWith('.zip')) {
+                  await github.rest.repos.deleteReleaseAsset({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    asset_id: asset.id,
+                  })
+                  core.info(`Deleted ${asset.name} from ${release.tag_name}`)
+                }
+              }
+            }

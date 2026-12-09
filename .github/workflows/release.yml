@@ -33,7 +33,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: GameVault v0.0.2
+          name: GameVault v0.0.3
           draft: false
           prerelease: false
           generate_release_notes: true

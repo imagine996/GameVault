@@ -19,15 +19,13 @@ extraResources:
     to: icon.ico
   - from: resources/tray-icon.png
     to: tray-icon.png
+  - from: resources/updater
+    to: updater
 
 win:
   icon: resources/icon.ico
   target:
     - target: nsis
-      arch:
-        - x64
-        - ia32
-    - target: zip
       arch:
         - x64
         - ia32

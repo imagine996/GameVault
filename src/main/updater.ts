@@ -1,4 +1,7 @@
 import { app, ipcMain, type BrowserWindow } from 'electron'
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { basename, join } from 'node:path'
 
 export type UpdateStatus =
   | 'dev'
@@ -22,7 +25,7 @@ type Updater = {
   autoInstallOnAppQuit: boolean
   checkForUpdates: () => Promise<unknown>
   downloadUpdate: () => Promise<unknown>
-  quitAndInstall: () => void
+  quitAndInstall: (isSilent?: boolean, isForceRunAfter?: boolean) => void
   on: (event: string, callback: (...args: any[]) => void) => void
 }
 
@@ -96,6 +99,42 @@ async function checkForUpdates(getWindow: () => BrowserWindow | null): Promise<U
   return state
 }
 
+function launchUpdateProgress(): void {
+  const script = app.isPackaged
+    ? join(process.resourcesPath, 'updater', 'update-progress.ps1')
+    : join(app.getAppPath(), 'resources', 'updater', 'update-progress.ps1')
+  if (!existsSync(script)) return
+  const powershell = join(
+    process.env['SystemRoot'] ?? 'C:\\Windows',
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  )
+  try {
+    const child = spawn(
+      powershell,
+      [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-WindowStyle',
+        'Hidden',
+        '-File',
+        script,
+        '-AppProcessName',
+        basename(process.execPath, '.exe'),
+        '-OldProcessId',
+        String(process.pid),
+      ],
+      { detached: true, stdio: 'ignore', windowsHide: true },
+    )
+    child.unref()
+  } catch {
+    // The installer can still complete without the progress window.
+  }
+}
+
 export function registerUpdaterIpc(getWindow: () => BrowserWindow | null): void {
   ipcMain.handle('update:version', () => app.getVersion())
   ipcMain.handle('update:status', () => state)
@@ -115,7 +154,8 @@ export function registerUpdaterIpc(getWindow: () => BrowserWindow | null): void 
   })
   ipcMain.handle('update:install', () => {
     if (!updater || state.status !== 'downloaded') return false
-    updater.quitAndInstall()
+    launchUpdateProgress()
+    setTimeout(() => updater?.quitAndInstall(true, true), 700)
     return true
   })
 }

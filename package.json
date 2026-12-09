@@ -1,6 +1,6 @@
 {
   "name": "gamevault",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "GameVault — desktop game library with an open-source download engine",
   "main": "./out/main/index.js",
   "author": "imagine996",
