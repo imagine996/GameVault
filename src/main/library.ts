@@ -209,9 +209,16 @@ export class GameLibrary extends EventEmitter {
 
     const startedAt = Date.now()
     const child = spawn(game.executable, [], {
-      cwd: game.installDir || dirname(game.executable),
+      // Many games resolve assets relative to the executable, not the install root.
+      cwd: dirname(game.executable),
       stdio: 'ignore',
       windowsHide: false,
+      detached: true,
+    })
+
+    await new Promise<void>((resolve, reject) => {
+      child.once('spawn', resolve)
+      child.once('error', reject)
     })
 
     this.running.set(id, child)
