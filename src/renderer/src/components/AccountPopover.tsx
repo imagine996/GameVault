@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import appIcon from '../assets/00-app-icon.png'
 import {
   clearSession,
   getSession,
@@ -107,13 +108,25 @@ export function AccountPopover({
   }
 
   return (
-    <div className="float-panel account-float" onClick={(event) => event.stopPropagation()}>
-      <header className="float-head">
-        <h2>账户</h2>
-        <button className="float-close" onClick={onClose} aria-label="关闭">
-          ×
-        </button>
-      </header>
+    <div
+      className="account-modal-backdrop"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <section className="account-modal" onClick={(event) => event.stopPropagation()}>
+        <header className="account-modal-head">
+          <div className="account-modal-brand">
+            <img src={appIcon} alt="" />
+          </div>
+          <div className="account-modal-title">
+            <h2>{session ? '账户' : '登录 GameVault'}</h2>
+            <p>{session ? session.user.email : '使用邮箱账号继续'}</p>
+          </div>
+          <button className="account-modal-close" onClick={onClose} aria-label="关闭">
+            ×
+          </button>
+        </header>
 
       {session ? (
         <div className="float-body">
@@ -236,6 +249,7 @@ export function AccountPopover({
           </form>
         </div>
       )}
+      </section>
     </div>
   )
 }

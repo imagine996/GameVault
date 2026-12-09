@@ -1,3 +1,93 @@
+.account-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(5, 4, 3, 0.68);
+  backdrop-filter: blur(5px);
+}
+
+.account-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(410px, 100%);
+  max-height: 86vh;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 239, 216, 0.15);
+  background: #15120e;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+.account-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 16px 14px;
+  border-bottom: 1px solid rgba(255, 239, 216, 0.09);
+  background: linear-gradient(180deg, rgba(255, 245, 229, 0.045), rgba(255, 245, 229, 0.01));
+}
+
+.account-modal-brand {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.account-modal-brand img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.account-modal-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account-modal-title h2 {
+  margin: 0;
+  color: #eee5d8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.account-modal-title p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  color: #8f8372;
+  font-size: 10px;
+}
+
+.account-modal-close {
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: transparent;
+  color: #9c9181;
+  font-size: 16px;
+}
+
+.account-modal-close:hover {
+  background: rgba(255, 245, 229, 0.07);
+  color: #e8cf9f;
+}
+
+.account-modal .float-body {
+  max-height: calc(86vh - 64px);
+}
+
 .top-anchor {
   position: relative;
   flex: 0 0 auto;

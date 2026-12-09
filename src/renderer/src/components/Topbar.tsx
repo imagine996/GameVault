@@ -38,7 +38,6 @@ export function Topbar({
   const [session, setSessionState] = useState<AuthSession | null>(() => getSession())
   const [accountOpen, setAccountOpen] = useState(() => !getSession())
   const [notificationOpen, setNotificationOpen] = useState(false)
-  const accountRef = useRef<HTMLDivElement>(null)
   const notificationRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => subscribeSession(() => setSessionState(getSession())), [])
@@ -51,32 +50,27 @@ export function Topbar({
   }, [openAccountRequest])
 
   useEffect(() => {
-    if (!accountOpen && !notificationOpen) return
+    if (!notificationOpen) return
     const onPointerDown = (event: MouseEvent) => {
-      const target = event.target as Node
-      if (
-        !accountRef.current?.contains(target) &&
-        !notificationRef.current?.contains(target)
-      ) {
-        setAccountOpen(false)
-        setNotificationOpen(false)
-      }
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setAccountOpen(false)
+      if (!notificationRef.current?.contains(event.target as Node)) {
         setNotificationOpen(false)
       }
     }
     document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('mousedown', onPointerDown)
+  }, [notificationOpen])
+
+  useEffect(() => {
+    if (!accountOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false)
     }
-  }, [accountOpen, notificationOpen])
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [accountOpen])
 
   return (
+    <>
     <header
       className="topbar"
       onDoubleClick={() => window.api.window.toggleMaximize()}
@@ -119,7 +113,7 @@ export function Topbar({
         />
       </div>
 
-      <div className="top-anchor" ref={accountRef}>
+      <div className="top-anchor">
         <button
           className={`user-avatar ${session ? 'signed-in' : ''} ${accountOpen ? 'active' : ''}`}
           onClick={() => {
@@ -137,12 +131,6 @@ export function Topbar({
           )}
           <i className="user-status-dot" />
         </button>
-        <AccountPopover
-          open={accountOpen}
-          onClose={() => setAccountOpen(false)}
-          notify={notify}
-          historyGames={libraryGames.filter((game) => !game.installed)}
-        />
       </div>
 
       <button className="top-btn" title="最小化" onClick={() => window.api.window.minimize()}>
@@ -159,5 +147,12 @@ export function Topbar({
         ×
       </button>
     </header>
+    <AccountPopover
+      open={accountOpen}
+      onClose={() => setAccountOpen(false)}
+      notify={notify}
+      historyGames={libraryGames.filter((game) => !game.installed)}
+    />
+    </>
   )
 }
