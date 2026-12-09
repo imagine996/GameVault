@@ -8,6 +8,7 @@ interface HomePageProps {
   onSelectGame: (game: Game) => void
   onPlayGame: (game: Game) => void
   onOpenLibrary: () => void
+  onOpenLibraryGame: (game: Game) => void
   onOpenDiscover: () => void
   onOpenGame: (gameId: string) => void
   totalHours: number
@@ -26,6 +27,7 @@ export function HomePage({
   onSelectGame,
   onPlayGame,
   onOpenLibrary,
+  onOpenLibraryGame,
   onOpenDiscover,
   onOpenGame,
   totalHours,
@@ -95,7 +97,7 @@ export function HomePage({
               <article
                 key={game.id}
                 className={`home-game-card ${selectedGame?.id === game.id ? 'active' : ''}`}
-                onClick={() => onSelectGame(game)}
+                onClick={() => onOpenLibraryGame(game)}
               >
                 <div className="home-game-cover">
                   {game.image ? (

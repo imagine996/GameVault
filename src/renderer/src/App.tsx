@@ -362,6 +362,12 @@ export default function App() {
     setPage('发现')
   }
 
+  const openLibraryGame = (game: Game) => {
+    setLibrarySelectedId(game.id)
+    setHeroGame(game)
+    setPage('游戏库')
+  }
+
   const navigate = (next: string) => {
     if (next === '发现') setDiscoverInitialId(undefined)
     if (
@@ -435,6 +441,7 @@ export default function App() {
                   setQuery('')
                   setPage('游戏库')
                 }}
+                onOpenLibraryGame={openLibraryGame}
                 onOpenDiscover={() => {
                   setQuery('')
                   setDiscoverInitialId(undefined)
