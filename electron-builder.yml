@@ -1,0 +1,46 @@
+appId: com.gamevault.desktop
+productName: GameVault
+copyright: Copyright © 2026 imagine996
+
+directories:
+  output: release
+  buildResources: resources
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: resources/bin
+    to: bin
+  - from: resources/icon.png
+    to: icon.png
+  - from: resources/tray-icon.png
+    to: tray-icon.png
+
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - ia32
+    - target: zip
+      arch:
+        - x64
+        - ia32
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: GameVault
+
+artifactName: GameVault-${version}-${arch}.${ext}
+
+publish:
+  provider: github
+  owner: imagine996
+  repo: GameVault
