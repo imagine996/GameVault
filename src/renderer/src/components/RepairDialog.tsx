@@ -76,13 +76,12 @@ export function RepairDialog({ game, onClose, notify }: RepairDialogProps) {
   return (
     <div className="resource-backdrop" onClick={onClose}>
       <section className="repair-dialog" onClick={(event) => event.stopPropagation()}>
-        <header className="resource-header">
+        <header className="float-head repair-head">
           <div>
-            <div className="resource-kicker">REPAIR</div>
-            <h2>{game.name}</h2>
-            <p>检查启动文件和游戏运行所需环境</p>
+            <h2>修复游戏</h2>
+            <p>{game.name}</p>
           </div>
-          <button className="resource-close" onClick={onClose} aria-label="关闭">
+          <button className="float-close" onClick={onClose} aria-label="关闭">
             ×
           </button>
         </header>

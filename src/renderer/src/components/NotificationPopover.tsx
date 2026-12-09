@@ -9,19 +9,14 @@ export function NotificationPopover({ open, onClose }: NotificationPopoverProps)
   return (
     <div className="float-panel notification-float" onClick={(event) => event.stopPropagation()}>
       <header className="float-head">
-        <div>
-          <span className="float-kicker">NOTIFICATIONS</span>
-          <h2>通知</h2>
-        </div>
+        <h2>通知</h2>
         <button className="float-close" onClick={onClose} aria-label="关闭">
           ×
         </button>
       </header>
 
       <div className="float-body">
-        <div className="float-section-head">
-          <h3>系统通知</h3>
-        </div>
+        <div className="float-section-title">系统通知</div>
         <div className="float-empty notification-float-empty">
           <div className="notification-empty-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true">

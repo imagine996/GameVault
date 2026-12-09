@@ -109,10 +109,7 @@ export function AccountPopover({
   return (
     <div className="float-panel account-float" onClick={(event) => event.stopPropagation()}>
       <header className="float-head">
-        <div>
-          <span className="float-kicker">ACCOUNT</span>
-          <h2>{session ? '账户' : mode === 'login' ? '登录' : '注册'}</h2>
-        </div>
+        <h2>账户</h2>
         <button className="float-close" onClick={onClose} aria-label="关闭">
           ×
         </button>
@@ -184,8 +181,25 @@ export function AccountPopover({
         </div>
       ) : (
         <div className="float-body">
-          <div className="float-section-head">
-            <h3>{mode === 'login' ? '账号登录' : '创建账号'}</h3>
+          <div className="float-tabs">
+            <button
+              className={mode === 'login' ? 'active' : ''}
+              onClick={() => {
+                setMode('login')
+                setError('')
+              }}
+            >
+              登录
+            </button>
+            <button
+              className={mode === 'register' ? 'active' : ''}
+              onClick={() => {
+                setMode('register')
+                setError('')
+              }}
+            >
+              注册
+            </button>
           </div>
 
           <form className="float-form" onSubmit={submit} noValidate>
@@ -202,7 +216,6 @@ export function AccountPopover({
                 placeholder="name@example.com"
                 required
               />
-              <small>必须使用邮箱格式，例如 name@example.com</small>
             </label>
             <label className="float-field">
               <span>密码</span>
@@ -221,18 +234,6 @@ export function AccountPopover({
               {busy ? '请稍候…' : mode === 'login' ? '登录' : '注册'}
             </button>
           </form>
-
-          <div className="float-switch">
-            <span>{mode === 'login' ? '还没有账号？' : '已经有账号？'}</span>
-            <button
-              onClick={() => {
-                setMode(mode === 'login' ? 'register' : 'login')
-                setError('')
-              }}
-            >
-              {mode === 'login' ? '注册' : '登录'}
-            </button>
-          </div>
         </div>
       )}
     </div>
