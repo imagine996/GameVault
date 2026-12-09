@@ -527,6 +527,66 @@
   gap: 22px;
 }
 
+.discover-detail-actions {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 239, 216, 0.1);
+  background: rgba(255, 245, 229, 0.022);
+}
+
+.discover-detail-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 239, 216, 0.13);
+  background: rgba(255, 245, 229, 0.035);
+  color: #d8c7ad;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.discover-detail-action:hover {
+  border-color: rgba(222, 184, 112, 0.42);
+  background: rgba(199, 166, 106, 0.1);
+  color: #f0d5a2;
+}
+
+.discover-detail-action.primary {
+  border-color: rgba(222, 184, 112, 0.55);
+  background: #c7a66a;
+  color: #211910;
+  font-weight: 650;
+}
+
+.discover-detail-action.primary:hover {
+  background: #d8b77b;
+  color: #211910;
+}
+
+.discover-action-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: rgba(8, 7, 5, 0.14);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.discover-detail-action.primary .discover-action-icon {
+  background: rgba(255, 250, 240, 0.24);
+}
+
 .discover-detail-block {
   padding-bottom: 20px;
   border-bottom: 1px solid rgba(255, 239, 216, 0.08);
@@ -847,6 +907,10 @@
 
   .discover-detail-hero h1 {
     font-size: 30px;
+  }
+
+  .discover-detail-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .discover-facts {

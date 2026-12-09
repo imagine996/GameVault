@@ -157,6 +157,44 @@ export function DiscoverPage({
 
         <div className="discover-detail-layout">
           <main className="discover-detail-main">
+            <div className="discover-detail-actions">
+              <button
+                className="discover-detail-action primary"
+                onClick={() => setAssetPanel('resource')}
+              >
+                <span className="discover-action-icon">↓</span>
+                <span>获取资源</span>
+              </button>
+              <button
+                className="discover-detail-action"
+                onClick={() => setAssetPanel('mod')}
+              >
+                <span className="discover-action-icon">◆</span>
+                <span>MOD</span>
+              </button>
+              <button
+                className="discover-detail-action"
+                onClick={() => setAssetPanel('save')}
+              >
+                <span className="discover-action-icon">▣</span>
+                <span>存档</span>
+              </button>
+              <button
+                className="discover-detail-action"
+                onClick={() => setAssetPanel('trainer')}
+              >
+                <span className="discover-action-icon">✦</span>
+                <span>修改器</span>
+              </button>
+              <button
+                className="discover-detail-action"
+                onClick={() => setDiscussionOpen(true)}
+              >
+                <span className="discover-action-icon">◌</span>
+                <span>讨论</span>
+              </button>
+            </div>
+
             <section className="discover-detail-block">
               <h2>游戏简介</h2>
               <p>{detail.summary}</p>
@@ -224,26 +262,6 @@ export function DiscoverPage({
               <strong>{detailRating ?? '—'}</strong>
               <span>{gameDataSource.ratingLabel} 评分</span>
             </div>
-            <div className="discover-detail-assets">
-              <button className="discover-detail-get" onClick={() => setAssetPanel('resource')}>
-                获取资源
-              </button>
-              <button className="discover-asset-btn" onClick={() => setAssetPanel('mod')}>
-                MOD
-              </button>
-              <button className="discover-asset-btn" onClick={() => setAssetPanel('save')}>
-                存档
-              </button>
-              <button className="discover-asset-btn" onClick={() => setAssetPanel('trainer')}>
-                修改器
-              </button>
-            </div>
-            <button
-              className="discover-detail-discussion"
-              onClick={() => setDiscussionOpen(true)}
-            >
-              讨论 · 攻略 / 心得 / 疑问
-            </button>
             <button
               className="discover-detail-store"
               onClick={() =>
