@@ -249,7 +249,7 @@ export function DiscoverPage({
             </div>
             <div className="discover-detail-rating">
               <strong>{detailRating ?? '—'}</strong>
-              <span>{gameDataSource.ratingLabel} 评分</span>
+              <span>评分</span>
             </div>
             <button className="discover-detail-get" onClick={() => setAssetPanel('resource')}>
               获取资源
