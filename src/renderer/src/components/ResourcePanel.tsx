@@ -1,10 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
-  clearSession,
   createResource,
   getSession,
   listResources,
-  logout,
   openResource,
   subscribeSession,
   voteResource,
@@ -104,18 +102,6 @@ export function ResourcePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameId, kind, session?.token])
 
-  const handleLogout = async () => {
-    if (!session) return
-    try {
-      await logout(session.token)
-    } catch {
-      // Local logout should still work.
-    }
-    clearSession()
-    setSessionState(null)
-    notify('已退出登录')
-  }
-
   const handleOpen = async (
     resource: ResourceItem,
     link: { provider: string; url: string },
@@ -162,6 +148,10 @@ export function ResourcePanel({
   }
 
   const toggleAdd = () => {
+    if (!session) {
+      onRequireAuth()
+      return
+    }
     setShowAdd((value) => {
       const next = !value
       if (next && !title.trim()) setTitle(`${gameName} · 资源`)
@@ -226,22 +216,6 @@ export function ResourcePanel({
             ×
           </button>
         </header>
-
-        <div className="resource-account">
-          {session ? (
-            <>
-              <span>
-                已登录 <strong>{session.user.email}</strong>
-              </span>
-              <button onClick={() => void handleLogout()}>退出</button>
-            </>
-          ) : (
-            <>
-              <span>获取资源无需登录；分享和评价需要登录</span>
-              <button onClick={onRequireAuth}>登录 / 注册</button>
-            </>
-          )}
-        </div>
 
         <div className="resource-toolbar">
           <div>
