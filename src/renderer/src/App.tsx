@@ -9,6 +9,8 @@ import { LibraryPage } from './components/LibraryPage'
 import { SearchPage } from './components/SearchPage'
 import { Toast } from './components/Toast'
 import { games, type Game } from './data/games'
+import { discoverCover, discoverGames } from './data/discover'
+import { sourceRating } from './data/source'
 import type { LibraryGamePayload } from './global'
 import type { DownloadSettings, DownloadSnapshot, DownloadTask } from './types'
 
@@ -52,6 +54,7 @@ function toLibraryGame(item: LibraryGamePayload): Game {
     installed: item.installed,
     playtime: hours,
     lastPlayed,
+    lastLaunchedAt: item.lastLaunchedAt,
     description: item.description,
     sub: item.sub,
     cloudSave: item.cloudSave,
@@ -165,10 +168,87 @@ export default function App() {
     [libraryGames],
   )
   const installedCount = libraryGames.filter((game) => game.installed).length
-  const recommendations = useMemo(() => {
+  const recommendations = useMemo<Game[]>(() => {
     const normalize = (name: string) => name.replace(/\s+/g, '').toLowerCase()
-    const owned = new Set(libraryGames.map((item) => normalize(item.name)))
-    return games.filter((game) => !owned.has(normalize(game.name))).slice(0, 4)
+    const owned = new Set(
+      libraryGames.flatMap((item) => [normalize(item.name), normalize(item.title)]),
+    )
+
+    const installed = libraryGames.filter((item) => item.installed)
+    const recent = [...libraryGames]
+      .filter((item) => item.lastLaunchedAt)
+      .sort((a, b) => (b.lastLaunchedAt ?? 0) - (a.lastLaunchedAt ?? 0))
+      .slice(0, 3)
+    const sources = [...recent, ...installed]
+      .filter((item, index, all) => all.findIndex((x) => x.id === item.id) === index)
+      .slice(0, 4)
+
+    const genreWeight = new Map<string, number>()
+    const genreSource = new Map<string, string>()
+    for (const [index, source] of sources.entries()) {
+      const weight = Math.max(1, 4 - index)
+      const matched = discoverGames.find(
+        (game) =>
+          normalize(game.name) === normalize(source.name) ||
+          normalize(game.name) === normalize(source.title),
+      )
+      const genres = matched?.genres ?? source.tags
+      for (const genre of genres) {
+        if (!genre || genre === '本地游戏') continue
+        genreWeight.set(genre, (genreWeight.get(genre) ?? 0) + weight)
+        if (!genreSource.has(genre)) genreSource.set(genre, source.name)
+      }
+    }
+
+    const scored = discoverGames
+      .filter(
+        (game) =>
+          !owned.has(normalize(game.name)) &&
+          !libraryGames.some(
+            (item) =>
+              item.igdbSlug === game.id ||
+              normalize(item.name) === normalize(game.name),
+          ),
+      )
+      .map((game) => {
+        let affinity = 0
+        let strongestGenre = ''
+        let strongestWeight = 0
+        for (const genre of game.genres) {
+          const weight = genreWeight.get(genre) ?? 0
+          affinity += weight
+          if (weight > strongestWeight) {
+            strongestWeight = weight
+            strongestGenre = genre
+          }
+        }
+        const rating = sourceRating(game.id) ?? 60
+        const year = Number(game.releaseDate.slice(0, 4)) || 0
+        const score = affinity * 24 + rating * 0.65 + year * 0.35
+        const reason =
+          strongestGenre && genreSource.has(strongestGenre)
+            ? `根据你玩过的《${genreSource.get(strongestGenre)}》推荐`
+            : '高分热门推荐'
+        return { game, score, reason }
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4)
+
+    return scored.map(({ game, reason }) => ({
+      id: game.id,
+      name: game.name,
+      title: game.name,
+      tags: game.genres,
+      image: discoverCover(game.coverId),
+      initial: game.name.slice(0, 1),
+      meta: `${game.releaseDate.slice(0, 4)} · ${sourceRating(game.id) ?? '—'} 评分`,
+      installed: false,
+      playtime: 0,
+      lastPlayed: '',
+      description: game.summary,
+      sub: game.platforms.join(' / '),
+      recommendReason: reason,
+    }))
   }, [libraryGames])
 
   const activeDownloads = tasks.filter(
@@ -360,6 +440,7 @@ export default function App() {
                   setDiscoverInitialId(undefined)
                   setPage('发现')
                 }}
+                onOpenGame={openDiscoverGame}
                 query={query}
                 totalHours={libraryGames.length ? libraryTotalHours : 0}
                 installedCount={

@@ -24,6 +24,8 @@ export interface Game {
   installed: boolean
   playtime: number
   lastPlayed: string
+  lastLaunchedAt?: number
+  recommendReason?: string
   description: string
   sub: string
   cloudSave?: string

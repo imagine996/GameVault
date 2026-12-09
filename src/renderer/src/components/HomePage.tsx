@@ -9,6 +9,7 @@ interface HomePageProps {
   onPlayGame: (game: Game) => void
   onOpenLibrary: () => void
   onOpenDiscover: () => void
+  onOpenGame: (gameId: string) => void
   totalHours: number
   installedCount: number
   query: string
@@ -26,6 +27,7 @@ export function HomePage({
   onPlayGame,
   onOpenLibrary,
   onOpenDiscover,
+  onOpenGame,
   totalHours,
   installedCount,
   query,
@@ -139,7 +141,8 @@ export function HomePage({
             <article
               key={game.id}
               className="home-game-card home-recommend-card"
-              onClick={onOpenDiscover}
+              onClick={() => onOpenGame(game.id)}
+              title={game.recommendReason}
             >
               <div className="home-game-cover">
                 {game.image ? (
@@ -152,6 +155,7 @@ export function HomePage({
                 <span className="home-recommend-badge">推荐</span>
               </div>
               <div className="home-game-name">{game.name}</div>
+              <div className="home-recommend-reason">{game.recommendReason}</div>
               <div className="home-game-meta">{game.tags.slice(0, 2).join(' · ')}</div>
             </article>
           ))}
