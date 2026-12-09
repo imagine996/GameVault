@@ -159,39 +159,28 @@ export function DiscoverPage({
           <main className="discover-detail-main">
             <div className="discover-detail-actions">
               <button
-                className="discover-detail-action primary"
-                onClick={() => setAssetPanel('resource')}
-              >
-                <span className="discover-action-icon">↓</span>
-                <span>获取资源</span>
-              </button>
-              <button
                 className="discover-detail-action"
                 onClick={() => setAssetPanel('mod')}
               >
-                <span className="discover-action-icon">◆</span>
-                <span>MOD</span>
+                MOD
               </button>
               <button
                 className="discover-detail-action"
                 onClick={() => setAssetPanel('save')}
               >
-                <span className="discover-action-icon">▣</span>
-                <span>存档</span>
+                存档
               </button>
               <button
                 className="discover-detail-action"
                 onClick={() => setAssetPanel('trainer')}
               >
-                <span className="discover-action-icon">✦</span>
-                <span>修改器</span>
+                修改器
               </button>
               <button
                 className="discover-detail-action"
                 onClick={() => setDiscussionOpen(true)}
               >
-                <span className="discover-action-icon">◌</span>
-                <span>讨论</span>
+                讨论
               </button>
             </div>
 
@@ -262,6 +251,9 @@ export function DiscoverPage({
               <strong>{detailRating ?? '—'}</strong>
               <span>{gameDataSource.ratingLabel} 评分</span>
             </div>
+            <button className="discover-detail-get" onClick={() => setAssetPanel('resource')}>
+              获取资源
+            </button>
             <button
               className="discover-detail-store"
               onClick={() =>
