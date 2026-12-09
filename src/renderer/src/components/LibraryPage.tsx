@@ -11,6 +11,8 @@ interface LibraryPageProps {
   onInstall: (game: Game) => void
   onMore: (game: Game) => void
   onAddGame: () => void
+  onRepair: (game: Game) => void
+  onUninstall: (game: Game) => void
 }
 
 export function LibraryPage({
@@ -21,8 +23,11 @@ export function LibraryPage({
   onInstall,
   onMore,
   onAddGame,
+  onRepair,
+  onUninstall,
 }: LibraryPageProps) {
   const selected = games.find((game) => game.id === selectedId) ?? games[0]
+  const [actionMenuOpen, setActionMenuOpen] = useState(false)
   const selectedRef = useRef<HTMLButtonElement | null>(null)
 
   const background =
@@ -44,6 +49,10 @@ export function LibraryPage({
     const timer = window.setTimeout(() => setPreviousBackground(null), 750)
     return () => window.clearTimeout(timer)
   }, [background])
+
+  useEffect(() => {
+    setActionMenuOpen(false)
+  }, [selectedId])
 
   useEffect(() => {
     selectedRef.current?.scrollIntoView({
@@ -151,9 +160,36 @@ export function LibraryPage({
             {installed ? '启动游戏' : '安装游戏'}
             <span>→</span>
           </button>
-          <button className="library-more" onClick={() => onMore(selected)}>
-            ···
-          </button>
+          <div className="library-more-wrap">
+            <button
+              className="library-more"
+              onClick={() => setActionMenuOpen((value) => !value)}
+              aria-expanded={actionMenuOpen}
+            >
+              ···
+            </button>
+            {actionMenuOpen && (
+              <div className="library-more-menu">
+                <button
+                  onClick={() => {
+                    setActionMenuOpen(false)
+                    onRepair(selected)
+                  }}
+                >
+                  修复游戏
+                </button>
+                <button
+                  className="danger"
+                  onClick={() => {
+                    setActionMenuOpen(false)
+                    onUninstall(selected)
+                  }}
+                >
+                  卸载游戏
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -183,8 +219,10 @@ export function LibraryPage({
           })}
 
           <button className="library-thumb library-add-card" onClick={onAddGame}>
-            <span className="library-thumb-add">+</span>
-            <span className="library-thumb-name">添加游戏</span>
+            <span className="library-thumb-add">
+              <span className="library-add-plus">+</span>
+              <span className="library-add-text">添加游戏</span>
+            </span>
           </button>
         </div>
       </div>

@@ -411,6 +411,14 @@ function registerIpc(): void {
     if (!library) throw new Error('游戏库未初始化')
     await library.launch(id)
   })
+  ipcMain.handle('library:repair', async (_event, id: string) => {
+    if (!library) throw new Error('游戏库未初始化')
+    return library.repair(id)
+  })
+  ipcMain.handle('library:uninstall', async (_event, id: string) => {
+    if (!library) throw new Error('游戏库未初始化')
+    return library.uninstall(id)
+  })
 }
 
 async function bootstrap(): Promise<void> {

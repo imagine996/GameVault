@@ -107,6 +107,72 @@ export class GameLibrary extends EventEmitter {
     return game
   }
 
+  async repair(id: string): Promise<{ ok: boolean; message: string }> {
+    const game = this.games.find((item) => item.gameId === id)
+    if (!game) throw new Error('游戏记录不存在')
+    if (!game.executable || !existsSync(game.executable)) {
+      throw new Error('启动程序不存在，请重新添加游戏')
+    }
+    if (game.installDir && !existsSync(game.installDir)) {
+      throw new Error('安装目录不存在，请重新添加游戏')
+    }
+    return {
+      ok: true,
+      message: '启动程序和安装目录正常，未发现可修复的启动文件问题',
+    }
+  }
+
+  async uninstall(id: string): Promise<{ removed: boolean; message: string }> {
+    const game = this.games.find((item) => item.gameId === id)
+    if (!game) throw new Error('游戏记录不存在')
+
+    const uninstaller = this.findUninstaller(game.installDir)
+    if (uninstaller) {
+      const child = spawn(uninstaller, [], {
+        cwd: game.installDir || dirname(uninstaller),
+        stdio: 'ignore',
+        windowsHide: false,
+        detached: true,
+      })
+      child.unref()
+      this.markUninstalled(game)
+      return { removed: true, message: '已启动游戏卸载程序，游戏记录保留在账户中' }
+    }
+
+    this.markUninstalled(game)
+    return {
+      removed: true,
+      message: '未找到卸载程序，已从游戏库移除，记录保留在账户中（本地文件未删除）',
+    }
+  }
+
+  private findUninstaller(installDir: string): string | null {
+    if (!installDir || !existsSync(installDir)) return null
+    const names = new Set([
+      'unins000.exe',
+      'unins001.exe',
+      'uninstall.exe',
+      'uninst.exe',
+      'unins.exe',
+    ])
+    try {
+      const { readdirSync } = require('node:fs') as typeof import('node:fs')
+      for (const entry of readdirSync(installDir)) {
+        if (names.has(entry.toLowerCase())) return join(installDir, entry)
+      }
+    } catch {
+      return null
+    }
+    return null
+  }
+
+  private markUninstalled(game: LibraryGame): void {
+    game.installed = false
+    game.sub = '已卸载 · 记录保留在账户中'
+    this.save()
+    this.emit('update', this.list())
+  }
+
   async launch(id: string): Promise<void> {
     const game = this.games.find((item) => item.gameId === id)
     if (!game || !game.installed || !game.executable || !existsSync(game.executable)) {

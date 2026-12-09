@@ -129,7 +129,13 @@ export default function App() {
     let mounted = true
     const applyLibrary = (items: LibraryGamePayload[]) => {
       if (!mounted) return
-      const mapped = items.map(toLibraryGame)
+      const mapped = items
+        .map(toLibraryGame)
+        .sort(
+          (a, b) =>
+            Number(b.installed) - Number(a.installed) ||
+            (b.lastLaunchedAt ?? 0) - (a.lastLaunchedAt ?? 0),
+        )
       setLibraryGames(mapped)
       setLibrarySelectedId((current) =>
         mapped.some((game) => game.id === current) ? current : mapped[0]?.id ?? '',
@@ -368,13 +374,38 @@ export default function App() {
     setPage('游戏库')
   }
 
+  const repairGame = async (game: Game) => {
+    try {
+      const result = await window.api.library.repair(game.id)
+      notify(result.message)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const uninstallGame = async (game: Game) => {
+    if (!window.confirm(`确定卸载《${game.name}》吗？\n\n如有卸载程序会启动它；没有则只从游戏库移除。`)) {
+      return
+    }
+    try {
+      const result = await window.api.library.uninstall(game.id)
+      notify(result.message)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   const addGame = async () => {
     try {
       const added = await window.api.library.add()
       if (!added) return
       const game = toLibraryGame(added)
       setLibraryGames((current) =>
-        current.some((item) => item.id === game.id) ? current : [game, ...current],
+        (current.some((item) => item.id === game.id) ? current : [game, ...current]).sort(
+          (a, b) =>
+            Number(b.installed) - Number(a.installed) ||
+            (b.lastLaunchedAt ?? 0) - (a.lastLaunchedAt ?? 0),
+        ),
       )
       setLibrarySelectedId(game.id)
       setHeroGame(game)
@@ -416,6 +447,7 @@ export default function App() {
             onDownload={() => setPage('下载')}
             activeDownloads={activeDownloads}
             notify={notify}
+            libraryGames={libraryGames}
             downloadActive={page === '下载'}
             openAccountRequest={openAccountRequest}
           />
@@ -472,7 +504,7 @@ export default function App() {
               />
             ) : page === '游戏库' ? (
               <LibraryPage
-                games={libraryGames}
+                games={libraryGames.filter((game) => game.installed)}
                 selectedId={librarySelectedId}
                 onSelect={(game) => {
                   setLibrarySelectedId(game.id)
@@ -485,6 +517,8 @@ export default function App() {
                 }}
                 onMore={(game) => notify(`「${game.name}」更多操作：属性 · 文件位置 · 卸载`)}
                 onAddGame={() => void addGame()}
+                onRepair={(game) => void repairGame(game)}
+                onUninstall={(game) => void uninstallGame(game)}
               />
             ) : page === '发现' ? (
               <DiscoverPage

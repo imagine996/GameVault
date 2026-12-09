@@ -38,6 +38,8 @@ export interface GameVaultApi {
     refresh: () => Promise<LibraryGamePayload[]>
     add: () => Promise<LibraryGamePayload | null>
     launch: (id: string) => Promise<void>
+    repair: (id: string) => Promise<{ ok: boolean; message: string }>
+    uninstall: (id: string) => Promise<{ removed: boolean; message: string }>
     importLocal: () => Promise<{
       canceled: boolean
       kind?: 'installer' | 'archive'

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import avatar from '../assets/00-avatar.jpg'
 import { getSession, subscribeSession, type AuthSession } from '../api/client'
+import type { Game } from '../data/games'
 import { AccountPopover } from './AccountPopover'
 import { NotificationPopover } from './NotificationPopover'
 
@@ -10,6 +11,7 @@ interface TopbarProps {
   onDownload: () => void
   activeDownloads: number
   notify: (message: string) => void
+  libraryGames: Game[]
   downloadActive?: boolean
   openAccountRequest?: number
 }
@@ -29,6 +31,7 @@ export function Topbar({
   onDownload,
   activeDownloads,
   notify,
+  libraryGames,
   downloadActive = false,
   openAccountRequest = 0,
 }: TopbarProps) {
@@ -138,6 +141,7 @@ export function Topbar({
           open={accountOpen}
           onClose={() => setAccountOpen(false)}
           notify={notify}
+          historyGames={libraryGames.filter((game) => !game.installed)}
         />
       </div>
 

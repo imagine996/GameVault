@@ -12,11 +12,13 @@ import {
   type AuthSession,
   type MyResource,
 } from '../api/client'
+import type { Game } from '../data/games'
 
 interface AccountPopoverProps {
   open: boolean
   onClose: () => void
   notify: (message: string) => void
+  historyGames: Game[]
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -25,7 +27,12 @@ const STATUS_LABEL: Record<string, string> = {
   rejected: '已拒绝',
 }
 
-export function AccountPopover({ open, onClose, notify }: AccountPopoverProps) {
+export function AccountPopover({
+  open,
+  onClose,
+  notify,
+  historyGames,
+}: AccountPopoverProps) {
   const [session, setSessionState] = useState<AuthSession | null>(() => getSession())
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [email, setEmail] = useState('')
@@ -151,6 +158,22 @@ export function AccountPopover({ open, onClose, notify }: AccountPopoverProps) {
                 </div>
               ))}
             </div>
+          )}
+
+          {historyGames.length > 0 && (
+            <>
+              <div className="float-section-head">
+                <h3>游戏记录</h3>
+              </div>
+              <div className="float-history">
+                {historyGames.slice(0, 6).map((game) => (
+                  <div className="float-history-item" key={game.id}>
+                    <strong>{game.name}</strong>
+                    <span>{game.lastPlayed || '无本地内容'}</span>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
 
           {error && <div className="float-error">{error}</div>}

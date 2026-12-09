@@ -15,6 +15,8 @@ const api = {
     refresh: () => ipcRenderer.invoke('library:refresh'),
     add: () => ipcRenderer.invoke('library:add'),
     launch: (id: string) => ipcRenderer.invoke('library:launch', id),
+    repair: (id: string) => ipcRenderer.invoke('library:repair', id),
+    uninstall: (id: string) => ipcRenderer.invoke('library:uninstall', id),
     importLocal: () => ipcRenderer.invoke('library:import-local'),
     onUpdate: (callback: (games: unknown[]) => void) => {
       const handler = (_event: unknown, games: unknown[]) => callback(games)
