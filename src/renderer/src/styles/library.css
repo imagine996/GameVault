@@ -66,6 +66,21 @@
   font-size: 11px;
 }
 
+.library-empty-add {
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(222, 184, 112, 0.5);
+  background: rgba(199, 166, 106, 0.14);
+  color: #e8cf9f;
+  font-size: 11px;
+}
+
+.library-empty-add:hover {
+  background: rgba(199, 166, 106, 0.22);
+}
+
 .library-bg {
   position: absolute;
   inset: -18px;

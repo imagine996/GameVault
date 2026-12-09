@@ -368,6 +368,22 @@ export default function App() {
     setPage('游戏库')
   }
 
+  const addGame = async () => {
+    try {
+      const added = await window.api.library.add()
+      if (!added) return
+      const game = toLibraryGame(added)
+      setLibraryGames((current) =>
+        current.some((item) => item.id === game.id) ? current : [game, ...current],
+      )
+      setLibrarySelectedId(game.id)
+      setHeroGame(game)
+      notify(`已添加《${game.name}》`)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   const navigate = (next: string) => {
     if (next === '发现') setDiscoverInitialId(undefined)
     if (
@@ -468,6 +484,7 @@ export default function App() {
                   notify(`请为「${game.name}」添加安装包下载链接`)
                 }}
                 onMore={(game) => notify(`「${game.name}」更多操作：属性 · 文件位置 · 卸载`)}
+                onAddGame={() => void addGame()}
               />
             ) : page === '发现' ? (
               <DiscoverPage

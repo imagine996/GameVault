@@ -36,6 +36,7 @@ export interface GameVaultApi {
   library: {
     list: () => Promise<LibraryGamePayload[]>
     refresh: () => Promise<LibraryGamePayload[]>
+    add: () => Promise<LibraryGamePayload | null>
     launch: (id: string) => Promise<void>
     importLocal: () => Promise<{
       canceled: boolean

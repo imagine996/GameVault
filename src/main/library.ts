@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, extname, join, resolve } from 'node:path'
+import { createHash } from 'node:crypto'
 import { spawn, type ChildProcess } from 'node:child_process'
 
 export interface LibraryGame {
@@ -59,6 +60,51 @@ export class GameLibrary extends EventEmitter {
     this.scanInstallManifests()
     this.save()
     this.emit('update', this.list())
+  }
+
+  async addManual(executablePath: string): Promise<LibraryGame> {
+    const executable = resolve(executablePath)
+    if (!existsSync(executable)) throw new Error('选择的游戏程序不存在')
+    if (extname(executable).toLowerCase() !== '.exe') {
+      throw new Error('请选择 .exe 游戏程序')
+    }
+
+    const existing = this.games.find(
+      (item) => item.executable.toLowerCase() === executable.toLowerCase(),
+    )
+    if (existing) {
+      existing.installed = true
+      this.save()
+      this.emit('update', this.list())
+      return existing
+    }
+
+    const id = `manual-${createHash('sha1').update(executable.toLowerCase()).digest('hex').slice(0, 12)}`
+    const name = basename(executable, extname(executable)).trim() || '未命名游戏'
+    const game: LibraryGame = {
+      id,
+      gameId: id,
+      name,
+      title: name,
+      tags: ['本地游戏'],
+      description: '手动添加的本地游戏。',
+      sub: '点击启动游戏',
+      cover: '',
+      image: '',
+      atmosphere: '',
+      installed: true,
+      executable,
+      installDir: dirname(executable),
+      playtimeSeconds: 0,
+      lastLaunchedAt: 0,
+      cloudSave: '未启用',
+      modifier: '未启用',
+      source: 'manual',
+    }
+    this.upsert(game)
+    this.save()
+    this.emit('update', this.list())
+    return game
   }
 
   async launch(id: string): Promise<void> {

@@ -10,6 +10,7 @@ interface LibraryPageProps {
   onPlay: (game: Game) => void
   onInstall: (game: Game) => void
   onMore: (game: Game) => void
+  onAddGame: () => void
 }
 
 export function LibraryPage({
@@ -19,6 +20,7 @@ export function LibraryPage({
   onPlay,
   onInstall,
   onMore,
+  onAddGame,
 }: LibraryPageProps) {
   const selected = games.find((game) => game.id === selectedId) ?? games[0]
   const selectedRef = useRef<HTMLButtonElement | null>(null)
@@ -77,7 +79,10 @@ export function LibraryPage({
         <div className="library-vignette" />
         <div className="library-empty-state">
           <strong>本地游戏库为空</strong>
-          <span>没有检测到已安装游戏，请先下载安装，或使用「添加游戏」。</span>
+          <span>没有检测到已安装游戏，请先下载安装，或手动添加游戏程序。</span>
+          <button className="library-empty-add" onClick={onAddGame}>
+            + 添加游戏
+          </button>
         </div>
       </div>
     )
@@ -177,7 +182,7 @@ export function LibraryPage({
             )
           })}
 
-          <button className="library-thumb library-add-card" onClick={() => onMore(selected)}>
+          <button className="library-thumb library-add-card" onClick={onAddGame}>
             <span className="library-thumb-add">+</span>
             <span className="library-thumb-name">添加游戏</span>
           </button>

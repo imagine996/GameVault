@@ -390,6 +390,18 @@ function registerIpc(): void {
 
     throw new Error('只支持 .exe / .msi / .zip / .7z 本地安装包')
   })
+  ipcMain.handle('library:add', async () => {
+    if (!mainWindow) throw new Error('窗口未初始化')
+    if (!library) throw new Error('游戏库未初始化')
+    const picked = await dialog.showOpenDialog(mainWindow, {
+      title: '添加游戏',
+      properties: ['openFile'],
+      filters: [{ name: '游戏程序', extensions: ['exe'] }],
+    })
+    if (picked.canceled || !picked.filePaths[0]) return null
+    return library.addManual(picked.filePaths[0])
+  })
+
   ipcMain.handle('library:refresh', async () => {
     if (!library) throw new Error('游戏库未初始化')
     await library.refresh()

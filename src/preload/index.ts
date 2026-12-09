@@ -13,6 +13,7 @@ const api = {
   library: {
     list: () => ipcRenderer.invoke('library:list'),
     refresh: () => ipcRenderer.invoke('library:refresh'),
+    add: () => ipcRenderer.invoke('library:add'),
     launch: (id: string) => ipcRenderer.invoke('library:launch', id),
     importLocal: () => ipcRenderer.invoke('library:import-local'),
     onUpdate: (callback: (games: unknown[]) => void) => {
