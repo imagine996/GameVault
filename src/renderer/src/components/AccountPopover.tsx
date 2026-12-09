@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import {
   clearSession,
   getSession,
+  isValidEmail,
   login,
   logout,
   myResources,
@@ -60,13 +61,18 @@ export function AccountPopover({ open, onClose, notify }: AccountPopoverProps) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (busy) return
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!isValidEmail(normalizedEmail)) {
+      setError('请输入正确的邮箱格式，例如 name@example.com')
+      return
+    }
     setBusy(true)
     setError('')
     try {
       const next =
         mode === 'login'
-          ? await login(email.trim(), password)
-          : await register(email.trim(), password)
+          ? await login(normalizedEmail, password)
+          : await register(normalizedEmail, password)
       setSession(next)
       setSessionState(next)
       setEmail('')
@@ -159,17 +165,21 @@ export function AccountPopover({ open, onClose, notify }: AccountPopoverProps) {
             <h3>{mode === 'login' ? '账号登录' : '创建账号'}</h3>
           </div>
 
-          <form className="float-form" onSubmit={submit}>
+          <form className="float-form" onSubmit={submit} noValidate>
             <label className="float-field">
               <span>邮箱</span>
               <input
                 type="email"
+                inputMode="email"
                 autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
+                placeholder="name@example.com"
                 required
               />
+              <small>必须使用邮箱格式，例如 name@example.com</small>
             </label>
             <label className="float-field">
               <span>密码</span>

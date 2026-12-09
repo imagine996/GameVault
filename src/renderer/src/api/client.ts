@@ -1,6 +1,12 @@
 export const API_BASE_URL = 'https://gameapi.popolili.com'
 
 const SESSION_KEY = 'gamevault.auth.session'
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/
+
+export function isValidEmail(value: string): boolean {
+  const email = value.trim().toLowerCase()
+  return email.length <= 254 && EMAIL_PATTERN.test(email) && !email.includes('..')
+}
 
 export interface AuthUser {
   id: string

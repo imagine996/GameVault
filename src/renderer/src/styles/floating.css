@@ -125,6 +125,12 @@
   color: #756959;
 }
 
+.float-field small {
+  color: #756959;
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
 .float-field input:focus {
   border-color: rgba(222, 184, 112, 0.55);
 }
