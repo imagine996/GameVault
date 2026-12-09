@@ -11,6 +11,7 @@ import {
 } from 'electron'
 import { basename, extname, join } from 'node:path'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
 import { DownloadManager } from './download/manager'
 import { GameLibrary } from './library'
 import { AppSettingsStore, type AppSettings } from './settings'
@@ -418,8 +419,16 @@ function registerIpc(): void {
   ipcMain.handle('library:open-directory', async (_event, id: string) => {
     if (!library) throw new Error('游戏库未初始化')
     const directory = library.getInstallDir(id)
-    const error = await shell.openPath(directory)
-    if (error) throw new Error(error)
+    // Explorer is much faster than waiting for shell.openPath to settle.
+    const child = spawn('explorer.exe', [directory], {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: false,
+    })
+    child.once('error', () => {
+      void shell.openPath(directory)
+    })
+    child.unref()
     return directory
   })
   ipcMain.handle('library:environment', async (_event, id: string) => {
