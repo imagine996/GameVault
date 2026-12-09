@@ -1,88 +1,85 @@
 # GameVault
 
-> 一个面向 Windows 的桌面游戏库与下载客户端。  
-> 使用 Electron + React 构建，下载交给开源 aria2。
-
 <p align="center">
-  <img src="docs/gamevault-icon.png" width="120" alt="GameVault icon" />
+  <img src="docs/gamevault-icon.png" width="128" alt="GameVault" />
 </p>
 
 <p align="center">
-  <a href="#功能">功能</a> ·
-  <a href="#截图">截图</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#技术栈">技术栈</a> ·
-  <a href="#数据与版权">数据与版权</a>
+  <b>Windows 桌面游戏库 · 下载管理 · 游戏发现</b><br/>
+  把本地游戏、下载任务和想玩的游戏放在一个客户端里。
 </p>
 
-GameVault 是一个本地优先的游戏库客户端：
+<p align="center">
+  <a href="https://github.com/imagine996/GameVault/releases"><b>⬇ 前往 Releases 下载最新版</b></a>
+</p>
 
-- 首页是启动中心
-- 游戏库是管理中心
-- 发现页是探索中心
-- 下载统一走顶部下载入口
-- 设置统一管理启动、下载、窗口和安装行为
+---
 
-不使用迅雷客户端、迅雷 SDK 或任何迅雷二进制。BT / 磁力 / HTTP 下载由开源 **aria2** 完成。
+## GameVault 是什么
 
-## 功能
+GameVault 是一个 Windows 桌面客户端，用来：
+
+- 管理电脑里已经安装的游戏
+- 添加磁力、BT、HTTP 下载任务
+- 浏览游戏、查看配置要求和正版购买入口
+- 记录游戏时长和最近游玩
+- 统一管理下载限速、自动安装和托盘行为
+
+它**不内置游戏资源**，也不提供盗版下载地址。  
+你可以添加自己的本地游戏、合法文件直链、磁力或 BT 种子。
+
+## 下载与安装
+
+1. 打开 [Releases](https://github.com/imagine996/GameVault/releases)
+2. 下载最新的 `GameVault-Setup-x.x.x.exe`
+3. 双击安装
+4. 从桌面或开始菜单启动
+
+如果 Releases 里还没有安装包，说明当前版本尚未发布。
+
+> 当前安装包没有代码签名。Windows 可能提示“未知发布者”，点击“更多信息 → 仍要运行”即可。
+
+## 主要功能
 
 ### 首页
 
-- 继续游戏主视觉
+- 继续上次玩的游戏
 - 最近游玩快速启动
 - 为你推荐
-- 游戏时间摘要（真实本地数据）
-- 下载入口统一在顶部
+- 游戏时间摘要
 
 ### 游戏库
 
-- 读取本机真实游戏数据
-- 导入目标软件 `app-v2.db` 与 `.xlasgame-install-manifest.json`
-- 检查游戏是否真实安装
-- 启动游戏并累计本次运行时长
-- 实际记录最近运行时间
-- 全屏游戏背景、底部封面条、左右键切换
+- 自动识别本机已安装游戏
+- 查看游戏信息、最近运行和游玩时长
+- 点击即可启动游戏
+- 支持键盘左右切换
 
 ### 发现游戏
 
 - 68 款精选游戏，覆盖 2020–2026
 - 按类型、年份筛选
-- 热度 / 新作 / 评分排序
-- 应用内游戏详情页
-- IGDB 评分与截图
-- 最低 / 推荐配置要求
+- 查看游戏简介、最低/推荐配置
 - 正版购买入口
 - 添加本地安装包
 
 ### 下载管理
 
 - HTTP / HTTPS
-- 磁力链接 / BitTorrent
-- `thunder://` 转 HTTP
-- 全局限速
-- 每个任务独立限速
-- 同时下载数
-- 暂停 / 继续 / 移除 / 打开文件夹
+- 磁力链接 / BT
+- `thunder://` 链接
+- 全局限速和单任务限速
+- 同时下载数设置
+- 暂停、继续、移除
 - 下载完成后自动安装
 - 自动删除已解压压缩包
-- 识别网盘分享页，避免下载成 HTML
 
 ### 设置
 
 - 开机启动
-- 下载中电脑不休眠
-- 关闭窗口：最小化到托盘 / 退出
+- 下载时阻止电脑休眠
+- 关闭窗口时最小化到托盘或退出
 - 自动删除压缩包
-- 设置持久化到 `userData/settings.json`
-
-### 其他
-
-- 无边框窗口和自定义窗口控制
-- 深色黄铜主题
-- 系统托盘
-- 应用图标
-- 本地优先，不依赖云端才能启动
 
 ## 截图
 
@@ -98,91 +95,60 @@ GameVault 是一个本地优先的游戏库客户端：
 |---|---|
 | ![下载管理](docs/gamevault-downloads.png) | ![设置](docs/gamevault-settings.png) |
 
-## 快速开始
+## 系统要求
 
-需要：
+- Windows 10 / 11 64 位
+- 建议 8GB 以上内存
+- 游戏封面和截图需要联网加载
 
-- Windows 10/11
-- Node.js 20+
-- pnpm
+## 常见问题
 
-```bash
-pnpm install --node-linker=hoisted
-pnpm dev
-```
+### 为什么网盘分享链接下载出来是一个很小的文件？
 
-如果 Electron 二进制没有下载：
+网盘分享页是网页，不是文件直链。  
+GameVault 不会解析或绕过网盘权限。请先用网盘客户端转存/下载，或获取真实文件直链后再添加。
 
-```bash
-node node_modules/electron/install.js
-```
+### 磁力一直显示“查找节点”？
 
-构建：
+磁力需要找到可用节点才能获取种子元数据。  
+如果 20 秒内没有结果，客户端会提示“获取超时：没有找到可用节点”。这通常表示种子没有做种、Tracker 失效或被网络阻断。
 
-```bash
-pnpm build
-```
+### 为什么下载速度慢？
 
-运行构建产物：
+速度取决于资源来源、做种人数、Tracker、网络环境和服务端限速。  
+可以在下载页调整全局限速或单任务限速。
 
-```bash
-node_modules/electron/dist/electron.exe .
-```
+### 云存档和修改器呢？
 
-## 技术栈
+当前版本尚未接入，界面会显示“未启用”。
 
-- Electron 40
-- electron-vite 5
-- Vite 7
-- TypeScript
-- React 19
-- aria2c 1.37.0（sidecar）
-- 7zr（压缩包解压）
-- Cloudflare Worker + D1（配套后端，独立维护）
+### 怎么更新？
 
-## 项目结构
+后续版本会通过 GitHub Releases 发布。  
+下载新的安装包覆盖安装即可，本地游戏库和设置会保留。
 
-```text
-src/
-├─ main/          Electron 主进程、下载管理器、设置、游戏库
-├─ preload/       contextBridge API
-└─ renderer/      React 界面、发现页、游戏库、设置页
-resources/
-├─ bin/           aria2c、7zr
-├─ icon.png
-├─ icon.ico
-└─ tray-icon.png
-docs/             截图与设计记录
-```
+## 数据与隐私
 
-后端服务单独维护，不包含在本仓库中。
-
-## 数据与版权
-
-- 游戏库实际数据来自本机安装记录
+- 游戏库、下载设置保存在本机
+- 不需要注册账号即可使用
 - 发现页封面、截图和评分来自 IGDB
-- 封面与截图版权归原发行商所有
-- 本项目仅用于本地游戏库与下载管理
-- 请只下载你有权使用的资源
-- 网盘分享页不是文件直链，客户端不会解析或绕过网盘权限
-
-IGDB 数据源集中在：
-
-```text
-src/renderer/src/data/source.ts
-```
-
-切换图片地址、封面尺寸、评分映射时只改这个文件。
+- GameVault 只管理链接和本地文件，不托管游戏文件
 
 ## 许可证
 
-本项目采用 **PolyForm Noncommercial License 1.0.0**。
+本项目采用 **PolyForm Noncommercial License 1.0.0**：
 
-- 允许个人学习、研究、测试、爱好项目等非商业用途
-- 允许修改和分发，但必须保留许可证与 Required Notice
-- **禁止任何商业用途**
-- 商业授权需要单独获得许可；如需商用，请通过仓库 Issue 联系作者
+- 允许个人学习、研究、测试和爱好项目使用
+- 允许修改和分发，但必须保留许可证
+- **禁止商业用途**
+- 商业授权请通过仓库 Issue 联系作者
 
 完整条款见 [LICENSE](LICENSE)。
 
-> 注意：这是一个 **source-available / 非商业** 许可证，不是 OSI 定义下的开源许可证。源码公开，但商业使用受限。
+---
+
+<p align="center">
+  <a href="https://github.com/imagine996/GameVault/releases">下载最新版本</a>
+  ·
+  <a href="https://github.com/imagine996/GameVault/issues">反馈问题</a>
+</p>
