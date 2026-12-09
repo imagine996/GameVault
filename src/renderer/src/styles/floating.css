@@ -19,8 +19,6 @@
   border: 1px solid rgba(255, 239, 216, 0.15);
   background: #15120e;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
-  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
 }
 
 .account-modal-head {
