@@ -11,6 +11,7 @@ export function isValidEmail(value: string): boolean {
 export interface AuthUser {
   id: string
   email: string
+  nickname?: string | null
   createdAt?: string
 }
 
@@ -29,6 +30,8 @@ export interface ResourceItem {
   title: string
   url: string
   provider: string
+  author: string
+  links: Array<{ provider: string; url: string }>
   note: string | null
   submitted_by: string
   status: string
@@ -193,24 +196,37 @@ export async function createResource(
   gameName: string,
   kind: AssetKind,
   title: string,
-  url: string,
+  links: Array<{ url: string }>,
   note: string,
   token: string,
 ): Promise<void> {
   await request('/v1/resources', {
     method: 'POST',
     token,
-    body: JSON.stringify({ gameId, gameName, kind, title, url, note }),
+    body: JSON.stringify({ gameId, gameName, kind, title, links, note }),
   })
 }
 
 export async function openResource(
   id: string,
-  token: string,
-): Promise<{ url: string }> {
-  return request<{ url: string }>(`/v1/resources/${encodeURIComponent(id)}/open`, {
+  token?: string | null,
+  provider?: string,
+): Promise<{ url: string; provider: string; opened: boolean }> {
+  return request(`/v1/resources/${encodeURIComponent(id)}/open`, {
     method: 'POST',
     token,
+    body: JSON.stringify({ provider }),
+  })
+}
+
+export async function updateNickname(
+  nickname: string,
+  token: string,
+): Promise<{ nickname: string }> {
+  return request('/v1/me/nickname', {
+    method: 'POST',
+    token,
+    body: JSON.stringify({ nickname }),
   })
 }
 

@@ -197,6 +197,37 @@
   font-size: 10px;
 }
 
+.float-nickname {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.float-nickname input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 239, 216, 0.13);
+  background: #1b1711;
+  color: #e8ddcb;
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+}
+
+.float-nickname button {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(222, 184, 112, 0.4);
+  background: rgba(199, 166, 106, 0.12);
+  color: #e0c48e;
+  font-size: 10px;
+}
+
 .float-section-head {
   display: flex;
   align-items: center;

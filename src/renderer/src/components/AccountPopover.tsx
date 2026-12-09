@@ -10,6 +10,7 @@ import {
   register,
   setSession,
   subscribeSession,
+  updateNickname,
   type AuthSession,
   type MyResource,
 } from '../api/client'
@@ -42,8 +43,14 @@ export function AccountPopover({
   const [error, setError] = useState('')
   const [submissions, setSubmissions] = useState<MyResource[]>([])
   const [submissionsLoading, setSubmissionsLoading] = useState(false)
+  const [nicknameDraft, setNicknameDraft] = useState('')
+  const [savingNickname, setSavingNickname] = useState(false)
 
   useEffect(() => subscribeSession(() => setSessionState(getSession())), [])
+
+  useEffect(() => {
+    setNicknameDraft(session?.user.nickname || session?.user.email.split('@')[0] || '')
+  }, [session])
 
   useEffect(() => {
     if (!open || !session) return
@@ -107,6 +114,25 @@ export function AccountPopover({
     notify('已退出登录')
   }
 
+  const saveNickname = async () => {
+    if (!session || savingNickname) return
+    setSavingNickname(true)
+    try {
+      const result = await updateNickname(nicknameDraft.trim(), session.token)
+      const next = {
+        ...session,
+        user: { ...session.user, nickname: result.nickname },
+      }
+      setSession(next)
+      setSessionState(next)
+      notify('昵称已更新')
+    } catch (reason) {
+      notify(reason instanceof Error ? reason.message : String(reason))
+    } finally {
+      setSavingNickname(false)
+    }
+  }
+
   return (
     <div
       className="account-modal-backdrop"
@@ -131,11 +157,25 @@ export function AccountPopover({
       {session ? (
         <div className="float-body">
           <div className="float-profile">
-            <span className="float-avatar">{session.user.email.slice(0, 1).toUpperCase()}</span>
+            <span className="float-avatar">
+              {(session.user.nickname || session.user.email).slice(0, 1).toUpperCase()}
+            </span>
             <div>
-              <strong>{session.user.email}</strong>
-              <span>GameVault 社区账号</span>
+              <strong>{session.user.nickname || session.user.email.split('@')[0]}</strong>
+              <span>{session.user.email}</span>
             </div>
+          </div>
+
+          <div className="float-nickname">
+            <input
+              value={nicknameDraft}
+              onChange={(event) => setNicknameDraft(event.target.value)}
+              placeholder="设置昵称"
+              maxLength={20}
+            />
+            <button onClick={() => void saveNickname()} disabled={savingNickname}>
+              {savingNickname ? '保存中…' : '保存昵称'}
+            </button>
           </div>
 
           <div className="float-section-head">

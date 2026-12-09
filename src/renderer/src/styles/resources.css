@@ -174,6 +174,72 @@
   gap: 6px;
 }
 
+.resource-link-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resource-add-form label.resource-link-row {
+  display: grid;
+  grid-template-columns: 20px 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+}
+
+.resource-link-row input {
+  min-width: 0;
+}
+
+.resource-provider-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #2767e8;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.resource-link-row.xunlei .resource-provider-mark {
+  background: #1d6fe8;
+}
+
+.resource-link-row.quark .resource-provider-mark {
+  background: #2e8cf0;
+}
+
+.resource-provider-name {
+  color: #a19380;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.resource-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.resource-links button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(222, 184, 112, 0.32);
+  background: rgba(199, 166, 106, 0.08);
+  color: #e0c48e;
+  font-size: 10px;
+}
+
+.resource-links button:hover {
+  border-color: rgba(222, 184, 112, 0.55);
+  background: rgba(199, 166, 106, 0.15);
+  color: #f0d5a2;
+}
+
 .resource-provider-option {
   display: flex;
   align-items: center;

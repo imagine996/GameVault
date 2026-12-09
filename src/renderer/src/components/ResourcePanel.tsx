@@ -75,10 +75,12 @@ export function ResourcePanel({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showAdd, setShowAdd] = useState(false)
-  const [providerKey, setProviderKey] = useState<ProviderKey>('xunlei')
-  const provider = PROVIDERS.find((item) => item.key === providerKey) ?? PROVIDERS[0]
+  const [linkInputs, setLinkInputs] = useState<Record<ProviderKey, string>>({
+    xunlei: '',
+    quark: '',
+    baidu: '',
+  })
   const [title, setTitle] = useState('')
-  const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [voting, setVoting] = useState<string | null>(null)
@@ -114,18 +116,19 @@ export function ResourcePanel({
     notify('已退出登录')
   }
 
-  const handleOpen = async (resource: ResourceItem) => {
-    if (!session) {
-      onRequireAuth()
-      return
-    }
+  const handleOpen = async (
+    resource: ResourceItem,
+    link: { provider: string; url: string },
+  ) => {
     try {
-      const result = await openResource(resource.id, session.token)
+      const result = await openResource(resource.id, session?.token ?? null, link.provider)
       window.open(result.url, '_blank')
-      setResources((current) =>
-        current.map((item) => (item.id === resource.id ? { ...item, opened: true } : item)),
-      )
-      notify('已记录获取，可以评价这个资源了')
+      if (session) {
+        setResources((current) =>
+          current.map((item) => (item.id === resource.id ? { ...item, opened: true } : item)),
+        )
+        notify('已记录获取，可以评价这个资源了')
+      }
     } catch (reason) {
       notify(reason instanceof Error ? reason.message : String(reason))
     }
@@ -161,15 +164,9 @@ export function ResourcePanel({
   const toggleAdd = () => {
     setShowAdd((value) => {
       const next = !value
-      if (next && !title.trim()) setTitle(`${gameName} · ${provider.name}`)
+      if (next && !title.trim()) setTitle(`${gameName} · 资源`)
       return next
     })
-  }
-
-  const selectProvider = (next: (typeof PROVIDERS)[number]) => {
-    setProviderKey(next.key)
-    setTitle(`${gameName} · ${next.name}`)
-    setUrl('')
   }
 
   const submitResource = async (event: FormEvent) => {
@@ -179,24 +176,34 @@ export function ResourcePanel({
       return
     }
     if (submitting) return
-    let parsed: URL
-    try {
-      parsed = new URL(url.trim())
-    } catch {
-      notify('请填写有效的网盘分享链接')
-      return
+    const links: Array<{ url: string }> = []
+    for (const item of PROVIDERS) {
+      const value = linkInputs[item.key].trim()
+      if (!value) continue
+      let parsed: URL
+      try {
+        parsed = new URL(value)
+      } catch {
+        notify(`${item.name}链接格式不正确`)
+        return
+      }
+      const host = parsed.hostname.replace(/^www\./, '').toLowerCase()
+      if (!item.hosts.includes(host)) {
+        notify(`请填写${item.name}的分享链接`)
+        return
+      }
+      links.push({ url: value })
     }
-    const host = parsed.hostname.replace(/^www\./, '').toLowerCase()
-    if (!provider.hosts.includes(host)) {
-      notify(`请填写${provider.name}的分享链接`)
+    if (!links.length) {
+      notify('请至少填写一个网盘分享链接')
       return
     }
     setSubmitting(true)
     try {
-      const finalTitle = title.trim() || `${gameName} · ${provider.name}`
-      await createResource(gameId, gameName, kind, finalTitle, url.trim(), note.trim(), session.token)
+      const finalTitle = title.trim() || `${gameName} · 资源`
+      await createResource(gameId, gameName, kind, finalTitle, links, note.trim(), session.token)
       setTitle('')
-      setUrl('')
+      setLinkInputs({ xunlei: '', quark: '', baidu: '' })
       setNote('')
       setShowAdd(false)
       notify('资源已提交，等待管理员审核')
@@ -230,7 +237,7 @@ export function ResourcePanel({
             </>
           ) : (
             <>
-              <span>登录后可提交资源、获取和评价</span>
+              <span>获取资源无需登录；分享和评价需要登录</span>
               <button onClick={onRequireAuth}>登录 / 注册</button>
             </>
           )}
@@ -248,42 +255,37 @@ export function ResourcePanel({
 
         {showAdd && (
           <form className="resource-add-form" onSubmit={submitResource}>
-            <div className="resource-provider-select">
-              <span className="resource-form-label">选择网盘</span>
-              <div className="resource-provider-options">
-                {PROVIDERS.map((item) => (
-                  <button
-                    type="button"
-                    key={item.key}
-                    className={`resource-provider-option ${providerKey === item.key ? 'active' : ''} ${item.key}`}
-                    onClick={() => selectProvider(item)}
-                  >
-                    <span>{item.mark}</span>
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-            </div>
             <label>
               <span>资源标题</span>
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder={`${gameName} · ${provider.name}`}
+                placeholder={`${gameName} · 资源`}
                 maxLength={120}
-                required
               />
             </label>
-            <label>
-              <span>{provider.name}分享链接</span>
-              <input
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-                placeholder={provider.placeholder}
-                maxLength={2048}
-                required
-              />
-            </label>
+            <div className="resource-provider-select">
+              <span className="resource-form-label">网盘链接（可填写多个）</span>
+              <div className="resource-link-inputs">
+                {PROVIDERS.map((item) => (
+                  <label className={`resource-link-row ${item.key}`} key={item.key}>
+                    <span className="resource-provider-mark">{item.mark}</span>
+                    <span className="resource-provider-name">{item.name}</span>
+                    <input
+                      value={linkInputs[item.key]}
+                      onChange={(event) =>
+                        setLinkInputs((current) => ({
+                          ...current,
+                          [item.key]: event.target.value,
+                        }))
+                      }
+                      placeholder={item.placeholder}
+                      maxLength={2048}
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
             <label>
               <span>说明（可选）</span>
               <input
@@ -294,7 +296,10 @@ export function ResourcePanel({
               />
             </label>
             <div className="resource-add-actions">
-              <button type="submit" disabled={submitting || !title.trim() || !url.trim()}>
+              <button
+                type="submit"
+                disabled={submitting || !Object.values(linkInputs).some((value) => value.trim())}
+              >
                 {submitting ? '提交中…' : '提交审核'}
               </button>
               <span>请只分享你有权分享的资源</span>
@@ -324,15 +329,25 @@ export function ResourcePanel({
                   <div>
                     <h3>{resource.title}</h3>
                     <div className="resource-provider">
-                      {resource.provider}
+                      发布者：{resource.author || '玩家'}
                       {resource.opened && <span className="resource-opened">已获取</span>}
                     </div>
                   </div>
-                  <button className="resource-open" onClick={() => void handleOpen(resource)}>
-                    {resource.opened ? '再次打开' : labels.get}
-                  </button>
                 </div>
                 {resource.note && <p>{resource.note}</p>}
+                <div className="resource-links">
+                  {(resource.links?.length
+                    ? resource.links
+                    : [{ provider: resource.provider, url: resource.url }]
+                  ).map((link) => (
+                    <button
+                      key={`${resource.id}-${link.provider}`}
+                      onClick={() => void handleOpen(resource, link)}
+                    >
+                      {link.provider}
+                    </button>
+                  ))}
+                </div>
                 <div className="resource-card-footer">
                   <div className="resource-votes">
                     <button
