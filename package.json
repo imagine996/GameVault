@@ -4,7 +4,7 @@
   "description": "GameVault — desktop game library with an open-source download engine",
   "main": "./out/main/index.js",
   "author": "imagine996",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/imagine996/GameVault.git"

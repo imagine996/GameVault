@@ -176,4 +176,13 @@ src/renderer/src/data/source.ts
 
 ## 许可证
 
-MIT License。见 [LICENSE](LICENSE)。
+本项目采用 **PolyForm Noncommercial License 1.0.0**。
+
+- 允许个人学习、研究、测试、爱好项目等非商业用途
+- 允许修改和分发，但必须保留许可证与 Required Notice
+- **禁止任何商业用途**
+- 商业授权需要单独获得许可；如需商用，请通过仓库 Issue 联系作者
+
+完整条款见 [LICENSE](LICENSE)。
+
+> 注意：这是一个 **source-available / 非商业** 许可证，不是 OSI 定义下的开源许可证。源码公开，但商业使用受限。
