@@ -16,6 +16,7 @@ const api = {
     add: () => ipcRenderer.invoke('library:add'),
     launch: (id: string) => ipcRenderer.invoke('library:launch', id),
     repair: (id: string) => ipcRenderer.invoke('library:repair', id),
+    openDirectory: (id: string) => ipcRenderer.invoke('library:open-directory', id),
     environment: (id: string) => ipcRenderer.invoke('library:environment', id),
     installEnvironment: (id: string) =>
       ipcRenderer.invoke('library:install-environment', id),

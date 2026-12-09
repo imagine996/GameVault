@@ -415,6 +415,13 @@ function registerIpc(): void {
     if (!library) throw new Error('游戏库未初始化')
     return library.repair(id)
   })
+  ipcMain.handle('library:open-directory', async (_event, id: string) => {
+    if (!library) throw new Error('游戏库未初始化')
+    const directory = library.getInstallDir(id)
+    const error = await shell.openPath(directory)
+    if (error) throw new Error(error)
+    return directory
+  })
   ipcMain.handle('library:environment', async (_event, id: string) => {
     if (!library) throw new Error('游戏库未初始化')
     return library.environment(id)

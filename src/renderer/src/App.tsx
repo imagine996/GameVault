@@ -380,6 +380,15 @@ export default function App() {
     setRepairTarget(game)
   }
 
+  const openGameDirectory = async (game: Game) => {
+    try {
+      await window.api.library.openDirectory(game.id)
+      notify(`已打开《${game.name}》游戏目录`)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   const uninstallGame = async (game: Game) => {
     if (!window.confirm(`确定卸载《${game.name}》吗？\n\n如有卸载程序会启动它；没有则只从游戏库移除。`)) {
       return
@@ -514,7 +523,8 @@ export default function App() {
                 }}
                 onMore={(game) => notify(`「${game.name}」更多操作：属性 · 文件位置 · 卸载`)}
                 onAddGame={() => void addGame()}
-                onRepair={(game) => void repairGame(game)}
+                onRepair={repairGame}
+                onOpenDirectory={(game) => void openGameDirectory(game)}
                 onUninstall={(game) => void uninstallGame(game)}
               />
             ) : page === '发现' ? (

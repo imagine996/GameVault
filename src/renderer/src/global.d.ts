@@ -46,6 +46,7 @@ export interface GameVaultApi {
     add: () => Promise<LibraryGamePayload | null>
     launch: (id: string) => Promise<void>
     repair: (id: string) => Promise<{ ok: boolean; message: string }>
+    openDirectory: (id: string) => Promise<string>
     environment: (id: string) => Promise<LibraryEnvironmentReport>
     installEnvironment: (id: string) => Promise<{ ok: boolean; message: string }>
     uninstall: (id: string) => Promise<{ removed: boolean; message: string }>

@@ -12,6 +12,7 @@ interface LibraryPageProps {
   onMore: (game: Game) => void
   onAddGame: () => void
   onRepair: (game: Game) => void
+  onOpenDirectory: (game: Game) => void
   onUninstall: (game: Game) => void
 }
 
@@ -24,6 +25,7 @@ export function LibraryPage({
   onMore,
   onAddGame,
   onRepair,
+  onOpenDirectory,
   onUninstall,
 }: LibraryPageProps) {
   const selected = games.find((game) => game.id === selectedId) ?? games[0]
@@ -170,6 +172,14 @@ export function LibraryPage({
             </button>
             {actionMenuOpen && (
               <div className="library-more-menu">
+                <button
+                  onClick={() => {
+                    setActionMenuOpen(false)
+                    onOpenDirectory(selected)
+                  }}
+                >
+                  游戏目录
+                </button>
                 <button
                   onClick={() => {
                     setActionMenuOpen(false)

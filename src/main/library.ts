@@ -128,6 +128,13 @@ export class GameLibrary extends EventEmitter {
     }
   }
 
+  getInstallDir(id: string): string {
+    const game = this.games.find((item) => item.gameId === id)
+    if (!game || !game.installDir) throw new Error('游戏目录不存在')
+    if (!existsSync(game.installDir)) throw new Error('游戏目录不存在或已被移动')
+    return game.installDir
+  }
+
   environment(id: string): EnvironmentReport {
     const game = this.games.find((item) => item.gameId === id)
     if (!game) throw new Error('游戏记录不存在')
