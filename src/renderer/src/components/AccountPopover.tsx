@@ -1,0 +1,207 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import {
+  clearSession,
+  getSession,
+  login,
+  logout,
+  myResources,
+  register,
+  setSession,
+  subscribeSession,
+  type AuthSession,
+  type MyResource,
+} from '../api/client'
+
+interface AccountPopoverProps {
+  open: boolean
+  onClose: () => void
+  notify: (message: string) => void
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  pending: '待审核',
+  approved: '已通过',
+  rejected: '已拒绝',
+}
+
+export function AccountPopover({ open, onClose, notify }: AccountPopoverProps) {
+  const [session, setSessionState] = useState<AuthSession | null>(() => getSession())
+  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [submissions, setSubmissions] = useState<MyResource[]>([])
+  const [submissionsLoading, setSubmissionsLoading] = useState(false)
+
+  useEffect(() => subscribeSession(() => setSessionState(getSession())), [])
+
+  useEffect(() => {
+    if (!open || !session) return
+    let mounted = true
+    setSubmissionsLoading(true)
+    myResources(session.token)
+      .then((items) => {
+        if (mounted) setSubmissions(items)
+      })
+      .catch((reason: Error) => {
+        if (mounted) setError(reason.message)
+      })
+      .finally(() => {
+        if (mounted) setSubmissionsLoading(false)
+      })
+    return () => {
+      mounted = false
+    }
+  }, [open, session])
+
+  if (!open) return null
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const next =
+        mode === 'login'
+          ? await login(email.trim(), password)
+          : await register(email.trim(), password)
+      setSession(next)
+      setSessionState(next)
+      setEmail('')
+      setPassword('')
+      notify(mode === 'login' ? '登录成功' : '注册成功，已自动登录')
+      onClose()
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    if (session) {
+      try {
+        await logout(session.token)
+      } catch {
+        // Local logout works even if the request fails.
+      }
+    }
+    clearSession()
+    setSessionState(null)
+    notify('已退出登录')
+  }
+
+  return (
+    <div className="float-panel account-float" onClick={(event) => event.stopPropagation()}>
+      <header className="float-head">
+        <div>
+          <span className="float-kicker">ACCOUNT</span>
+          <h2>{session ? '账户' : mode === 'login' ? '登录' : '注册'}</h2>
+        </div>
+        <button className="float-close" onClick={onClose} aria-label="关闭">
+          ×
+        </button>
+      </header>
+
+      {session ? (
+        <div className="float-body">
+          <div className="float-profile">
+            <span className="float-avatar">{session.user.email.slice(0, 1).toUpperCase()}</span>
+            <div>
+              <strong>{session.user.email}</strong>
+              <span>GameVault 社区账号</span>
+            </div>
+          </div>
+
+          <div className="float-section-head">
+            <h3>我的提交</h3>
+          </div>
+
+          {submissionsLoading ? (
+            <div className="float-empty">正在加载…</div>
+          ) : submissions.length === 0 ? (
+            <div className="float-empty">
+              <strong>还没有提交过资源</strong>
+              <span>在游戏详情里分享你的网盘页面。</span>
+            </div>
+          ) : (
+            <div className="float-submissions">
+              {submissions.map((item) => (
+                <div className="float-submission" key={item.id}>
+                  <div className="float-submission-copy">
+                    <strong>{item.title}</strong>
+                    <span>
+                      {item.game_name || item.game_id} · {item.provider}
+                    </span>
+                    {item.status === 'rejected' && item.reject_reason && (
+                      <em>拒绝原因：{item.reject_reason}</em>
+                    )}
+                  </div>
+                  <span className={`float-submission-status ${item.status}`}>
+                    {STATUS_LABEL[item.status] ?? item.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {error && <div className="float-error">{error}</div>}
+
+          <button className="float-logout" onClick={() => void handleLogout()}>
+            退出登录
+          </button>
+        </div>
+      ) : (
+        <div className="float-body">
+          <div className="float-section-head">
+            <h3>{mode === 'login' ? '账号登录' : '创建账号'}</h3>
+          </div>
+
+          <form className="float-form" onSubmit={submit}>
+            <label className="float-field">
+              <span>邮箱</span>
+              <input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                required
+              />
+            </label>
+            <label className="float-field">
+              <span>密码</span>
+              <input
+                type="password"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="至少 8 位"
+                minLength={8}
+                required
+              />
+            </label>
+            {error && <div className="float-error">{error}</div>}
+            <button className="float-submit" type="submit" disabled={busy}>
+              {busy ? '请稍候…' : mode === 'login' ? '登录' : '注册'}
+            </button>
+          </form>
+
+          <div className="float-switch">
+            <span>{mode === 'login' ? '还没有账号？' : '已经有账号？'}</span>
+            <button
+              onClick={() => {
+                setMode(mode === 'login' ? 'register' : 'login')
+                setError('')
+              }}
+            >
+              {mode === 'login' ? '注册' : '登录'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
