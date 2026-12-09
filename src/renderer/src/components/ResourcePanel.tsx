@@ -13,12 +13,44 @@ import {
   type ResourceItem,
 } from '../api/client'
 
-const ASSET_LABELS: Record<AssetKind, { kicker: string; title: string; get: string; add: string }> = {
-  resource: { kicker: 'COMMUNITY RESOURCES', title: '共享资源', get: '获取资源', add: '分享资源' },
-  mod: { kicker: 'COMMUNITY MODS', title: 'MOD 分享', get: '获取 MOD', add: '分享 MOD' },
-  save: { kicker: 'CLOUD SAVES', title: '存档分享', get: '获取存档', add: '分享存档' },
-  trainer: { kicker: 'TRAINERS', title: '修改器分享', get: '获取修改器', add: '分享修改器' },
+const ASSET_LABELS: Record<AssetKind, { title: string; get: string; add: string }> = {
+  resource: { title: '共享资源', get: '获取资源', add: '分享资源' },
+  mod: { title: 'MOD 分享', get: '获取 MOD', add: '分享 MOD' },
+  save: { title: '存档分享', get: '获取存档', add: '分享存档' },
+  trainer: { title: '修改器分享', get: '获取修改器', add: '分享修改器' },
 }
+
+type ProviderKey = 'xunlei' | 'quark' | 'baidu'
+
+const PROVIDERS: Array<{
+  key: ProviderKey
+  name: string
+  mark: string
+  hosts: string[]
+  placeholder: string
+}> = [
+  {
+    key: 'xunlei',
+    name: '迅雷网盘',
+    mark: '迅',
+    hosts: ['pan.xunlei.com'],
+    placeholder: 'https://pan.xunlei.com/s/...',
+  },
+  {
+    key: 'quark',
+    name: '夸克网盘',
+    mark: '夸',
+    hosts: ['pan.quark.cn'],
+    placeholder: 'https://pan.quark.cn/s/...',
+  },
+  {
+    key: 'baidu',
+    name: '百度网盘',
+    mark: '百',
+    hosts: ['pan.baidu.com'],
+    placeholder: 'https://pan.baidu.com/s/...',
+  },
+]
 
 interface ResourcePanelProps {
   gameId: string
@@ -43,6 +75,8 @@ export function ResourcePanel({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showAdd, setShowAdd] = useState(false)
+  const [providerKey, setProviderKey] = useState<ProviderKey>('xunlei')
+  const provider = PROVIDERS.find((item) => item.key === providerKey) ?? PROVIDERS[0]
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
@@ -124,6 +158,20 @@ export function ResourcePanel({
     }
   }
 
+  const toggleAdd = () => {
+    setShowAdd((value) => {
+      const next = !value
+      if (next && !title.trim()) setTitle(`${gameName} · ${provider.name}`)
+      return next
+    })
+  }
+
+  const selectProvider = (next: (typeof PROVIDERS)[number]) => {
+    setProviderKey(next.key)
+    setTitle(`${gameName} · ${next.name}`)
+    setUrl('')
+  }
+
   const submitResource = async (event: FormEvent) => {
     event.preventDefault()
     if (!session) {
@@ -131,9 +179,22 @@ export function ResourcePanel({
       return
     }
     if (submitting) return
+    let parsed: URL
+    try {
+      parsed = new URL(url.trim())
+    } catch {
+      notify('请填写有效的网盘分享链接')
+      return
+    }
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase()
+    if (!provider.hosts.includes(host)) {
+      notify(`请填写${provider.name}的分享链接`)
+      return
+    }
     setSubmitting(true)
     try {
-      await createResource(gameId, gameName, kind, title.trim(), url.trim(), note.trim(), session.token)
+      const finalTitle = title.trim() || `${gameName} · ${provider.name}`
+      await createResource(gameId, gameName, kind, finalTitle, url.trim(), note.trim(), session.token)
       setTitle('')
       setUrl('')
       setNote('')
@@ -149,13 +210,12 @@ export function ResourcePanel({
   return (
     <div className="resource-backdrop" onClick={onClose}>
       <section className="resource-panel" onClick={(event) => event.stopPropagation()}>
-        <header className="resource-header">
+        <header className="float-head resource-head">
           <div>
-            <div className="resource-kicker">{labels.kicker}</div>
             <h2>{gameName}</h2>
-            <p>获取社区分享的网盘资源，提交后由管理员审核</p>
+            <p>{labels.title}</p>
           </div>
-          <button className="resource-close" onClick={onClose} aria-label="关闭">
+          <button className="float-close" onClick={onClose} aria-label="关闭">
             ×
           </button>
         </header>
@@ -181,29 +241,45 @@ export function ResourcePanel({
             <strong>{labels.title}</strong>
             <span>{resources.length} 条</span>
           </div>
-          <button className="resource-add-toggle" onClick={() => setShowAdd((value) => !value)}>
+          <button className="resource-add-toggle" onClick={toggleAdd}>
             {showAdd ? '收起' : `+ ${labels.add}`}
           </button>
         </div>
 
         {showAdd && (
           <form className="resource-add-form" onSubmit={submitResource}>
+            <div className="resource-provider-select">
+              <span className="resource-form-label">选择网盘</span>
+              <div className="resource-provider-options">
+                {PROVIDERS.map((item) => (
+                  <button
+                    type="button"
+                    key={item.key}
+                    className={`resource-provider-option ${providerKey === item.key ? 'active' : ''} ${item.key}`}
+                    onClick={() => selectProvider(item)}
+                  >
+                    <span>{item.mark}</span>
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </div>
             <label>
-              <span>标题</span>
+              <span>资源标题</span>
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="例如：迅雷网盘分享"
+                placeholder={`${gameName} · ${provider.name}`}
                 maxLength={120}
                 required
               />
             </label>
             <label>
-              <span>网盘分享页</span>
+              <span>{provider.name}分享链接</span>
               <input
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
-                placeholder="https://pan.xunlei.com/s/..."
+                placeholder={provider.placeholder}
                 maxLength={2048}
                 required
               />
