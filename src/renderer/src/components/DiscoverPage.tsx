@@ -19,6 +19,7 @@ interface DiscoverPageProps {
   notify: (message: string) => void
   onOpenLibrary: () => void
   onOpenAccount: () => void
+  initialGameId?: string
 }
 
 type SortKey = 'popular' | 'new' | 'rating'
@@ -42,12 +43,15 @@ export function DiscoverPage({
   notify,
   onOpenLibrary,
   onOpenAccount,
+  initialGameId,
 }: DiscoverPageProps) {
   const [genre, setGenre] = useState('全部')
   const [yearFilter, setYearFilter] = useState('全部')
   const [sort, setSort] = useState<SortKey>('popular')
   const [heroIndex, setHeroIndex] = useState(0)
-  const [detail, setDetail] = useState<DiscoverGame | null>(null)
+  const [detail, setDetail] = useState<DiscoverGame | null>(() =>
+    initialGameId ? discoverGames.find((game) => game.id === initialGameId) ?? null : null,
+  )
   const [resourceOpen, setResourceOpen] = useState(false)
   const [wishlist, setWishlist] = useState<Set<string>>(new Set())
 

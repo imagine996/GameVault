@@ -14,6 +14,7 @@ import './styles/resources.css'
 import './styles/user.css'
 import './styles/account.css'
 import './styles/floating.css'
+import './styles/search.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

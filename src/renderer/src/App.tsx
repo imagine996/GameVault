@@ -6,6 +6,7 @@ import { DiscoverPage } from './components/DiscoverPage'
 import { SettingsPage } from './components/SettingsPage'
 import { DownloadsPage } from './components/DownloadsPage'
 import { LibraryPage } from './components/LibraryPage'
+import { SearchPage } from './components/SearchPage'
 import { Toast } from './components/Toast'
 import { games, type Game } from './data/games'
 import type { LibraryGamePayload } from './global'
@@ -68,6 +69,7 @@ export default function App() {
     return '首页'
   })
   const [query, setQuery] = useState('')
+  const [discoverInitialId, setDiscoverInitialId] = useState<string | undefined>()
   const [openAccountRequest, setOpenAccountRequest] = useState(0)
   const [heroGame, setHeroGame] = useState<(typeof games)[number] | null>(games[0])
   const [libraryGames, setLibraryGames] = useState<Game[]>([])
@@ -270,7 +272,18 @@ export default function App() {
     }
   }
 
+  const handleSearch = (value: string) => {
+    setQuery(value)
+    if (value.trim()) setPage('搜索')
+  }
+
+  const openDiscoverGame = (gameId: string) => {
+    setDiscoverInitialId(gameId)
+    setPage('发现')
+  }
+
   const navigate = (next: string) => {
+    if (next === '发现') setDiscoverInitialId(undefined)
     if (
       next === '首页' ||
       next === '游戏库' ||
@@ -297,7 +310,7 @@ export default function App() {
         <main className="main">
           <Topbar
             search={query}
-            onSearch={setQuery}
+            onSearch={handleSearch}
             onDownload={() => setPage('下载')}
             activeDownloads={activeDownloads}
             notify={notify}
@@ -313,7 +326,9 @@ export default function App() {
                 ? 'library-workspace'
                 : page === '设置'
                   ? 'settings-workspace'
-                  : page === '发现'
+                  : page === '搜索'
+                    ? 'search-workspace'
+                    : page === '发现'
                     ? 'discover-workspace'
                     : page === '下载'
                       ? 'downloads-workspace'
@@ -342,6 +357,7 @@ export default function App() {
                 }}
                 onOpenDiscover={() => {
                   setQuery('')
+                  setDiscoverInitialId(undefined)
                   setPage('发现')
                 }}
                 query={query}
@@ -371,6 +387,7 @@ export default function App() {
                 notify={notify}
                 onOpenLibrary={() => setPage('游戏库')}
                 onOpenAccount={() => setOpenAccountRequest((value) => value + 1)}
+                initialGameId={discoverInitialId}
               />
             ) : page === '下载' ? (
               <DownloadsPage
@@ -389,6 +406,16 @@ export default function App() {
                 onRemove={(id) => void removeTask(id)}
                 onReveal={(id) => void window.api.download.reveal(id)}
                 onOpenDir={() => void window.api.download.openDir()}
+              />
+            ) : page === '搜索' ? (
+              <SearchPage
+                query={query}
+                libraryGames={libraryGames}
+                onPlayGame={(game) => {
+                  if (game.installed) void launchLibraryGame(game)
+                  else notify(`「${game.name}」尚未安装`)
+                }}
+                onOpenGame={openDiscoverGame}
               />
             ) : (
               <SettingsPage notify={notify} />
