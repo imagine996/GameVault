@@ -1,0 +1,223 @@
+.account-page .settings-shell {
+  width: min(860px, 100%);
+}
+
+.account-form {
+  display: block;
+}
+
+.account-row {
+  align-items: center;
+}
+
+.settings-input {
+  flex: 0 0 auto;
+  width: min(360px, 42%);
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 239, 216, 0.14);
+  background: #1b1711;
+  color: #e8ddcb;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.settings-input::placeholder {
+  color: #756959;
+}
+
+.settings-input:focus {
+  border-color: rgba(222, 184, 112, 0.55);
+}
+
+.settings-action {
+  flex: 0 0 auto;
+  height: 36px;
+  min-width: 92px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(222, 184, 112, 0.5);
+  background: #c7a66a;
+  color: #211910;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.settings-action:hover {
+  background: #d8b77b;
+}
+
+.settings-action:disabled {
+  opacity: 0.55;
+}
+
+.settings-link {
+  flex: 0 0 auto;
+  padding: 0;
+  background: transparent;
+  color: #d8b77b;
+  font-size: 12.5px;
+}
+
+.settings-link:hover {
+  color: #f0d5a2;
+}
+
+.settings-link.danger {
+  color: #c98d7e;
+}
+
+.settings-link.danger:hover {
+  color: #ffb3a6;
+}
+
+.account-action-row {
+  border-top: 1px solid rgba(255, 239, 216, 0.06);
+}
+
+.account-profile-row {
+  padding-bottom: 10px;
+}
+
+.account-status {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: rgba(184, 196, 139, 0.12);
+  color: #c6d49b;
+  font-size: 10px;
+}
+
+.account-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 30px 24px 34px;
+  color: #8f8372;
+  font-size: 11px;
+}
+
+.account-empty strong {
+  color: #ded2bf;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.account-submissions {
+  padding: 0 24px 10px;
+}
+
+.account-submission {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 13px 0;
+  border-top: 1px solid rgba(255, 239, 216, 0.06);
+}
+
+.account-submission:first-child {
+  border-top: 0;
+}
+
+.account-submission-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.account-submission-copy strong {
+  color: #e8ddcb;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.account-submission-copy span {
+  color: #807463;
+  font-size: 10px;
+}
+
+.account-submission-copy em {
+  color: #e0a08f;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.account-submission-status {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(255, 245, 229, 0.06);
+  color: #b9ad9b;
+  font-size: 9.5px;
+}
+
+.account-submission-status.approved {
+  background: rgba(184, 196, 139, 0.12);
+  color: #c6d49b;
+}
+
+.account-submission-status.rejected {
+  background: rgba(214, 102, 82, 0.12);
+  color: #e0a08f;
+}
+
+.notification-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 64px 24px 70px;
+  text-align: center;
+}
+
+.notification-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 239, 216, 0.12);
+  background: rgba(255, 245, 229, 0.035);
+  color: #b49b72;
+}
+
+.notification-empty-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notification-empty strong {
+  color: #ded2bf;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.notification-empty span {
+  color: #8f8372;
+  font-size: 11.5px;
+}
+
+@media (max-width: 700px) {
+  .settings-input {
+    width: 100%;
+  }
+
+  .account-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .account-row .settings-row-copy {
+    width: 100%;
+  }
+}

@@ -6,7 +6,10 @@ import { DiscoverPage } from './components/DiscoverPage'
 import { SettingsPage } from './components/SettingsPage'
 import { DownloadsPage } from './components/DownloadsPage'
 import { LibraryPage } from './components/LibraryPage'
+import { AccountPage } from './components/AccountPage'
+import { NotificationPage } from './components/NotificationPage'
 import { Toast } from './components/Toast'
+import { getSession } from './api/client'
 import { games, type Game } from './data/games'
 import type { LibraryGamePayload } from './global'
 import type { DownloadSettings, DownloadSnapshot, DownloadTask } from './types'
@@ -60,17 +63,15 @@ function toLibraryGame(item: LibraryGamePayload): Game {
 }
 
 export default function App() {
-  const [page, setPage] = useState(() =>
-    window.location.hash === '#library'
-      ? '游戏库'
-      : window.location.hash === '#settings'
-        ? '设置'
-        : window.location.hash === '#discover'
-          ? '发现'
-          : window.location.hash === '#downloads'
-            ? '下载'
-            : '首页',
-  )
+  const [page, setPage] = useState(() => {
+    if (window.location.hash === '#library') return '游戏库'
+    if (window.location.hash === '#settings') return '设置'
+    if (window.location.hash === '#discover') return '发现'
+    if (window.location.hash === '#downloads') return '下载'
+    if (window.location.hash === '#account') return '账户'
+    if (window.location.hash === '#notifications') return '通知'
+    return getSession() ? '首页' : '账户'
+  })
   const [query, setQuery] = useState('')
   const [heroGame, setHeroGame] = useState<(typeof games)[number] | null>(games[0])
   const [libraryGames, setLibraryGames] = useState<Game[]>([])
@@ -159,6 +160,8 @@ export default function App() {
     if (window.location.hash === '#library') setPage('游戏库')
     if (window.location.hash === '#settings') setPage('设置')
     if (window.location.hash === '#discover') setPage('发现')
+    if (window.location.hash === '#account') setPage('账户')
+    if (window.location.hash === '#notifications') setPage('通知')
   }, [])
 
   const libraryTotalHours = useMemo(
@@ -279,7 +282,9 @@ export default function App() {
       next === '游戏库' ||
       next === '设置' ||
       next === '发现' ||
-      next === '下载'
+      next === '下载' ||
+      next === '通知' ||
+      next === '账户'
     ) {
       setPage(next)
       return
@@ -303,9 +308,11 @@ export default function App() {
             onSearch={setQuery}
             onDownload={() => setPage('下载')}
             activeDownloads={activeDownloads}
-            onNotice={() => notify('暂时没有新的通知')}
-            notify={notify}
+            onNotice={() => setPage('通知')}
+            onAccount={() => setPage('账户')}
             downloadActive={page === '下载'}
+            notificationActive={page === '通知'}
+            accountActive={page === '账户'}
           />
 
           <div
@@ -314,7 +321,7 @@ export default function App() {
             className={`workspace ${
               page === '游戏库'
                 ? 'library-workspace'
-                : page === '设置'
+                : page === '设置' || page === '通知' || page === '账户'
                   ? 'settings-workspace'
                   : page === '发现'
                     ? 'discover-workspace'
@@ -373,6 +380,7 @@ export default function App() {
                 query={query}
                 notify={notify}
                 onOpenLibrary={() => setPage('游戏库')}
+                onOpenAccount={() => setPage('账户')}
               />
             ) : page === '下载' ? (
               <DownloadsPage
@@ -392,6 +400,10 @@ export default function App() {
                 onReveal={(id) => void window.api.download.reveal(id)}
                 onOpenDir={() => void window.api.download.openDir()}
               />
+            ) : page === '通知' ? (
+              <NotificationPage />
+            ) : page === '账户' ? (
+              <AccountPage notify={notify} onAuthenticated={() => setPage('首页')} />
             ) : (
               <SettingsPage notify={notify} />
             )}

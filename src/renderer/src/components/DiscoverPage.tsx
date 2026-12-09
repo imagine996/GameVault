@@ -18,6 +18,7 @@ interface DiscoverPageProps {
   query: string
   notify: (message: string) => void
   onOpenLibrary: () => void
+  onOpenAccount: () => void
 }
 
 type SortKey = 'popular' | 'new' | 'rating'
@@ -36,7 +37,12 @@ const fullDate = (date: string) => {
   return `${y} 年 ${Number(m)} 月 ${Number(d)} 日`
 }
 
-export function DiscoverPage({ query, notify, onOpenLibrary }: DiscoverPageProps) {
+export function DiscoverPage({
+  query,
+  notify,
+  onOpenLibrary,
+  onOpenAccount,
+}: DiscoverPageProps) {
   const [genre, setGenre] = useState('全部')
   const [yearFilter, setYearFilter] = useState('全部')
   const [sort, setSort] = useState<SortKey>('popular')
@@ -243,6 +249,10 @@ export function DiscoverPage({ query, notify, onOpenLibrary }: DiscoverPageProps
             gameName={detail.name}
             notify={notify}
             onClose={() => setResourceOpen(false)}
+            onRequireAuth={() => {
+              setResourceOpen(false)
+              onOpenAccount()
+            }}
           />
         )}
       </div>

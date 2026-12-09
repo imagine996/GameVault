@@ -176,7 +176,11 @@ function createWindow(): void {
         ? 'settings'
         : process.env['GAMEVAULT_OPEN_PAGE'] === 'discover'
           ? 'discover'
-          : openDrawer
+          : process.env['GAMEVAULT_OPEN_PAGE'] === 'account'
+            ? 'account'
+            : process.env['GAMEVAULT_OPEN_PAGE'] === 'notifications'
+              ? 'notifications'
+              : openDrawer
           ? 'downloads'
           : undefined
   if (isDev && devUrl) {
