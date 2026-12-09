@@ -101,7 +101,7 @@ export function DiscussionPanel({
     if (busy) return
     setBusy(true)
     try {
-      await createDiscussion(
+      const created = await createDiscussion(
         gameId,
         gameName,
         category,
@@ -112,7 +112,7 @@ export function DiscussionPanel({
       setTitle('')
       setBody('')
       setShowCompose(false)
-      notify('讨论已发布')
+      notify(created.message || '讨论已发布')
       await load()
     } catch (reason) {
       notify(reason instanceof Error ? reason.message : String(reason))
@@ -130,7 +130,7 @@ export function DiscussionPanel({
     if (!selected || !replyBody.trim() || replyBusy) return
     setReplyBusy(true)
     try {
-      await createReply(selected, replyBody.trim(), session.token)
+      const created = await createReply(selected, replyBody.trim(), session.token)
       setReplyBody('')
       setReplies(await listReplies(selected))
       setPosts((current) =>
@@ -138,7 +138,7 @@ export function DiscussionPanel({
           post.id === selected ? { ...post, replies: post.replies + 1 } : post,
         ),
       )
-      notify('回复已发布')
+      notify(created.message || '回复已发布')
     } catch (reason) {
       notify(reason instanceof Error ? reason.message : String(reason))
     } finally {

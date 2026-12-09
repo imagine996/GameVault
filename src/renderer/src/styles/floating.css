@@ -447,6 +447,25 @@
   font-style: normal;
 }
 
+.float-submission-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.float-submission-delete {
+  padding: 0;
+  background: transparent;
+  color: #ba7e70;
+  font-size: 9px;
+}
+
+.float-submission-delete:hover {
+  color: #ffb3a6;
+}
+
 .float-submission-status {
   flex: 0 0 auto;
   padding: 3px 6px;

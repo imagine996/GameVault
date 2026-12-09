@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import appIcon from '../assets/00-app-icon.png'
 import {
   clearSession,
+  deleteResource,
   getSession,
   isValidEmail,
   login,
@@ -114,6 +115,17 @@ export function AccountPopover({
     notify('已退出登录')
   }
 
+  const removeSubmission = async (id: string) => {
+    if (!session || !window.confirm('确定删除这条资源记录吗？')) return
+    try {
+      await deleteResource(id, session.token)
+      setSubmissions((current) => current.filter((item) => item.id !== id))
+      notify('资源记录已删除')
+    } catch (reason) {
+      notify(reason instanceof Error ? reason.message : String(reason))
+    }
+  }
+
   const saveNickname = async () => {
     if (!session || savingNickname) return
     setSavingNickname(true)
@@ -202,9 +214,17 @@ export function AccountPopover({
                       <em>拒绝原因：{item.reject_reason}</em>
                     )}
                   </div>
-                  <span className={`float-submission-status ${item.status}`}>
-                    {STATUS_LABEL[item.status] ?? item.status}
-                  </span>
+                  <div className="float-submission-side">
+                    <span className={`float-submission-status ${item.status}`}>
+                      {STATUS_LABEL[item.status] ?? item.status}
+                    </span>
+                    <button
+                      className="float-submission-delete"
+                      onClick={() => void removeSubmission(item.id)}
+                    >
+                      删除
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

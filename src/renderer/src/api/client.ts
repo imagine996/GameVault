@@ -230,6 +230,13 @@ export async function updateNickname(
   })
 }
 
+export async function deleteResource(id: string, token: string): Promise<void> {
+  await request(`/v1/resources/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    token,
+  })
+}
+
 export async function myResources(token: string): Promise<MyResource[]> {
   const result = await request<{ resources: MyResource[] }>('/v1/me/resources', { token })
   return result.resources
@@ -270,8 +277,8 @@ export async function createDiscussion(
   title: string,
   body: string,
   token: string,
-): Promise<void> {
-  await request('/v1/discussions', {
+): Promise<{ message?: string }> {
+  return request('/v1/discussions', {
     method: 'POST',
     token,
     body: JSON.stringify({ gameId, gameName, category, title, body }),
@@ -289,8 +296,8 @@ export async function createReply(
   postId: string,
   body: string,
   token: string,
-): Promise<void> {
-  await request(`/v1/discussions/${encodeURIComponent(postId)}/replies`, {
+): Promise<{ message?: string }> {
+  return request(`/v1/discussions/${encodeURIComponent(postId)}/replies`, {
     method: 'POST',
     token,
     body: JSON.stringify({ body }),
