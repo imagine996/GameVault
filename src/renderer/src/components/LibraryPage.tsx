@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Game } from '../data/games'
 import heroArt from '../assets/01-hero.jpg'
 import eventArt from '../assets/08-event-bg.jpg'
@@ -79,11 +79,6 @@ export function LibraryPage({
     return () => window.removeEventListener('keydown', handleKey)
   }, [games, onSelect, selected])
 
-  const totalHours = useMemo(
-    () => Math.round(games.reduce((sum, game) => sum + game.playtime, 0) * 10) / 10,
-    [games],
-  )
-
   if (!selected) {
     return (
       <div className="library-view library-empty-view">
@@ -117,10 +112,6 @@ export function LibraryPage({
       />
       <div className="library-vignette" />
       <div className="library-grain" />
-
-      <div className="library-total-pill">
-        总游戏时长 <strong>{totalHours}</strong> <span>›</span>
-      </div>
 
       <section className="library-game-info" key={selected.id}>
         <div className="library-game-kicker">GAME LIBRARY</div>
