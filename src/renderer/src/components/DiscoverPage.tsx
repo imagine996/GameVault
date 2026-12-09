@@ -8,6 +8,8 @@ import {
 } from '../data/discover'
 import { gameDataSource, sourceRating } from '../data/source'
 import { ResourcePanel } from './ResourcePanel'
+import { DiscussionPanel } from './DiscussionPanel'
+import type { AssetKind } from '../api/client'
 import {
   discoverRequirements,
   requirementFields,
@@ -52,7 +54,8 @@ export function DiscoverPage({
   const [detail, setDetail] = useState<DiscoverGame | null>(() =>
     initialGameId ? discoverGames.find((game) => game.id === initialGameId) ?? null : null,
   )
-  const [resourceOpen, setResourceOpen] = useState(false)
+  const [assetPanel, setAssetPanel] = useState<AssetKind | null>(null)
+  const [discussionOpen, setDiscussionOpen] = useState(false)
   const [wishlist, setWishlist] = useState<Set<string>>(new Set())
 
   const featured = useMemo(
@@ -221,8 +224,25 @@ export function DiscoverPage({
               <strong>{detailRating ?? '—'}</strong>
               <span>{gameDataSource.ratingLabel} 评分</span>
             </div>
-            <button className="discover-detail-get" onClick={() => setResourceOpen(true)}>
-              获取资源
+            <div className="discover-detail-assets">
+              <button className="discover-detail-get" onClick={() => setAssetPanel('resource')}>
+                获取资源
+              </button>
+              <button className="discover-asset-btn" onClick={() => setAssetPanel('mod')}>
+                MOD
+              </button>
+              <button className="discover-asset-btn" onClick={() => setAssetPanel('save')}>
+                存档
+              </button>
+              <button className="discover-asset-btn" onClick={() => setAssetPanel('trainer')}>
+                修改器
+              </button>
+            </div>
+            <button
+              className="discover-detail-discussion"
+              onClick={() => setDiscussionOpen(true)}
+            >
+              讨论 · 攻略 / 心得 / 疑问
             </button>
             <button
               className="discover-detail-store"
@@ -247,14 +267,28 @@ export function DiscoverPage({
           </aside>
         </div>
 
-        {resourceOpen && (
+        {assetPanel && (
           <ResourcePanel
             gameId={detail.id}
             gameName={detail.name}
+            kind={assetPanel}
             notify={notify}
-            onClose={() => setResourceOpen(false)}
+            onClose={() => setAssetPanel(null)}
             onRequireAuth={() => {
-              setResourceOpen(false)
+              setAssetPanel(null)
+              onOpenAccount()
+            }}
+          />
+        )}
+
+        {discussionOpen && (
+          <DiscussionPanel
+            gameId={detail.id}
+            gameName={detail.name}
+            notify={notify}
+            onClose={() => setDiscussionOpen(false)}
+            onRequireAuth={() => {
+              setDiscussionOpen(false)
               onOpenAccount()
             }}
           />

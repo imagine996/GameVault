@@ -8,13 +8,22 @@ import {
   openResource,
   subscribeSession,
   voteResource,
+  type AssetKind,
   type AuthSession,
   type ResourceItem,
 } from '../api/client'
 
+const ASSET_LABELS: Record<AssetKind, { kicker: string; title: string; get: string; add: string }> = {
+  resource: { kicker: 'COMMUNITY RESOURCES', title: '共享资源', get: '获取资源', add: '分享资源' },
+  mod: { kicker: 'COMMUNITY MODS', title: 'MOD 分享', get: '获取 MOD', add: '分享 MOD' },
+  save: { kicker: 'CLOUD SAVES', title: '存档分享', get: '获取存档', add: '分享存档' },
+  trainer: { kicker: 'TRAINERS', title: '修改器分享', get: '获取修改器', add: '分享修改器' },
+}
+
 interface ResourcePanelProps {
   gameId: string
   gameName: string
+  kind: AssetKind
   notify: (message: string) => void
   onClose: () => void
   onRequireAuth: () => void
@@ -23,10 +32,12 @@ interface ResourcePanelProps {
 export function ResourcePanel({
   gameId,
   gameName,
+  kind,
   notify,
   onClose,
   onRequireAuth,
 }: ResourcePanelProps) {
+  const labels = ASSET_LABELS[kind]
   const [session, setSessionState] = useState<AuthSession | null>(() => getSession())
   const [resources, setResources] = useState<ResourceItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -42,7 +53,7 @@ export function ResourcePanel({
     setLoading(true)
     setError('')
     try {
-      setResources(await listResources(gameId, token))
+      setResources(await listResources(gameId, token, kind))
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason))
     } finally {
@@ -55,7 +66,7 @@ export function ResourcePanel({
   useEffect(() => {
     void load(session?.token ?? null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameId, session?.token])
+  }, [gameId, kind, session?.token])
 
   const handleLogout = async () => {
     if (!session) return
@@ -122,7 +133,7 @@ export function ResourcePanel({
     if (submitting) return
     setSubmitting(true)
     try {
-      await createResource(gameId, gameName, title.trim(), url.trim(), note.trim(), session.token)
+      await createResource(gameId, gameName, kind, title.trim(), url.trim(), note.trim(), session.token)
       setTitle('')
       setUrl('')
       setNote('')
@@ -140,7 +151,7 @@ export function ResourcePanel({
       <section className="resource-panel" onClick={(event) => event.stopPropagation()}>
         <header className="resource-header">
           <div>
-            <div className="resource-kicker">COMMUNITY RESOURCES</div>
+            <div className="resource-kicker">{labels.kicker}</div>
             <h2>{gameName}</h2>
             <p>获取社区分享的网盘资源，提交后由管理员审核</p>
           </div>
@@ -167,18 +178,18 @@ export function ResourcePanel({
 
         <div className="resource-toolbar">
           <div>
-            <strong>共享资源</strong>
+            <strong>{labels.title}</strong>
             <span>{resources.length} 条</span>
           </div>
           <button className="resource-add-toggle" onClick={() => setShowAdd((value) => !value)}>
-            {showAdd ? '收起' : '+ 分享资源'}
+            {showAdd ? '收起' : `+ ${labels.add}`}
           </button>
         </div>
 
         {showAdd && (
           <form className="resource-add-form" onSubmit={submitResource}>
             <label>
-              <span>资源标题</span>
+              <span>标题</span>
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
@@ -227,7 +238,7 @@ export function ResourcePanel({
             <div className="resource-empty">正在加载资源…</div>
           ) : resources.length === 0 ? (
             <div className="resource-empty">
-              <strong>还没有共享资源</strong>
+              <strong>还没有{labels.title}</strong>
               <span>你可以成为第一个分享的人，提交后等待审核。</span>
             </div>
           ) : (
@@ -242,7 +253,7 @@ export function ResourcePanel({
                     </div>
                   </div>
                   <button className="resource-open" onClick={() => void handleOpen(resource)}>
-                    {resource.opened ? '再次打开' : '获取资源'}
+                    {resource.opened ? '再次打开' : labels.get}
                   </button>
                 </div>
                 {resource.note && <p>{resource.note}</p>}

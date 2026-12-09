@@ -1,0 +1,262 @@
+.discussion-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: 86vh;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 239, 216, 0.14);
+  background: #13100d;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+}
+
+.discussion-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 22px 8px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 239, 216, 0.1);
+  background: rgba(255, 245, 229, 0.025);
+}
+
+.discussion-categories {
+  display: flex;
+  gap: 6px;
+}
+
+.discussion-categories button {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 239, 216, 0.1);
+  background: transparent;
+  color: #938675;
+  font-size: 10px;
+}
+
+.discussion-categories button.active {
+  border-color: rgba(222, 184, 112, 0.42);
+  background: rgba(199, 166, 106, 0.12);
+  color: #e8cf9f;
+}
+
+.discussion-compose input,
+.discussion-compose textarea,
+.discussion-reply-form input {
+  padding: 8px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 239, 216, 0.13);
+  background: rgba(8, 7, 5, 0.45);
+  color: #e8ddcb;
+  font-size: 11px;
+  outline: none;
+  font-family: inherit;
+}
+
+.discussion-compose input {
+  height: 32px;
+}
+
+.discussion-compose textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.discussion-compose input:focus,
+.discussion-compose textarea:focus,
+.discussion-reply-form input:focus {
+  border-color: rgba(222, 184, 112, 0.5);
+}
+
+.discussion-compose-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discussion-compose-actions span {
+  color: #756959;
+  font-size: 9.5px;
+}
+
+.discussion-compose-actions button,
+.discussion-reply-form button {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 5px;
+  border: 1px solid rgba(222, 184, 112, 0.5);
+  background: #c7a66a;
+  color: #211910;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.discussion-compose-actions button:disabled,
+.discussion-reply-form button:disabled {
+  opacity: 0.5;
+}
+
+.discussion-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 22px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4030 transparent;
+}
+
+.discussion-post {
+  border-bottom: 1px solid rgba(255, 239, 216, 0.07);
+}
+
+.discussion-post:first-child {
+  border-top: 1px solid rgba(255, 239, 216, 0.07);
+}
+
+.discussion-post-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 13px 2px;
+  background: transparent;
+  text-align: left;
+}
+
+.discussion-post-head:hover h3 {
+  color: #f0d5a2;
+}
+
+.discussion-post-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: #756959;
+  font-size: 9.5px;
+}
+
+.discussion-category {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(199, 166, 106, 0.12);
+  color: #d8b77b;
+  font-size: 9px;
+}
+
+.discussion-category.guide {
+  background: rgba(184, 196, 139, 0.12);
+  color: #c6d49b;
+}
+
+.discussion-category.question {
+  background: rgba(137, 164, 199, 0.12);
+  color: #a9c3e0;
+}
+
+.discussion-post h3 {
+  margin: 0;
+  color: #eee5d8;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.discussion-replies {
+  flex: 0 0 auto;
+  color: #807463;
+  font-size: 9.5px;
+}
+
+.discussion-body-wrap {
+  padding: 0 2px 14px;
+}
+
+.discussion-body-wrap > p {
+  margin: 0 0 13px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  background: rgba(255, 245, 229, 0.025);
+  color: #b9ab98;
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.discussion-reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.discussion-muted {
+  color: #756959;
+  font-size: 10px;
+  padding: 4px 0;
+}
+
+.discussion-reply {
+  padding-left: 10px;
+  border-left: 1px solid rgba(199, 166, 106, 0.22);
+}
+
+.discussion-reply > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.discussion-reply strong {
+  color: #d8b77b;
+  font-size: 10px;
+  font-weight: 550;
+}
+
+.discussion-reply span {
+  color: #756959;
+  font-size: 9px;
+}
+
+.discussion-reply p {
+  margin: 4px 0 0;
+  color: #b9ab98;
+  font-size: 10.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.discussion-reply-form {
+  display: flex;
+  gap: 7px;
+}
+
+.discussion-reply-form input {
+  flex: 1;
+  height: 31px;
+}
+
+.discussion-reply-form button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 700px) {
+  .discussion-panel {
+    max-height: 90vh;
+  }
+
+  .discussion-compose,
+  .discussion-list {
+    margin-left: 16px;
+    margin-right: 16px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

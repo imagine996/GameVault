@@ -19,10 +19,13 @@ export interface AuthSession {
   user: AuthUser
 }
 
+export type AssetKind = 'resource' | 'mod' | 'save' | 'trainer'
+
 export interface ResourceItem {
   id: string
   game_id: string
   game_name: string | null
+  kind: AssetKind
   title: string
   url: string
   provider: string
@@ -50,6 +53,28 @@ export interface MyResource {
   reject_reason: string | null
   created_at: string
   reviewed_at: string | null
+}
+
+export type DiscussionCategory = 'guide' | 'tip' | 'question'
+
+export interface DiscussionPost {
+  id: string
+  game_id: string
+  game_name: string | null
+  category: DiscussionCategory
+  title: string
+  body: string
+  author: string
+  created_at: string
+  replies: number
+}
+
+export interface DiscussionReply {
+  id: string
+  post_id: string
+  body: string
+  author: string
+  created_at: string
 }
 
 class ApiError extends Error {
@@ -145,9 +170,10 @@ export async function logout(token: string): Promise<void> {
 export async function listResources(
   gameId: string,
   token?: string | null,
+  kind: AssetKind = 'resource',
 ): Promise<ResourceItem[]> {
   const result = await request<{ resources: ResourceItem[] }>(
-    `/v1/games/${encodeURIComponent(gameId)}/resources`,
+    `/v1/games/${encodeURIComponent(gameId)}/resources?kind=${kind}`,
     { token },
   )
   return result.resources
@@ -156,6 +182,7 @@ export async function listResources(
 export async function createResource(
   gameId: string,
   gameName: string,
+  kind: AssetKind,
   title: string,
   url: string,
   note: string,
@@ -164,7 +191,7 @@ export async function createResource(
   await request('/v1/resources', {
     method: 'POST',
     token,
-    body: JSON.stringify({ gameId, gameName, title, url, note }),
+    body: JSON.stringify({ gameId, gameName, kind, title, url, note }),
   })
 }
 
@@ -181,6 +208,47 @@ export async function openResource(
 export async function myResources(token: string): Promise<MyResource[]> {
   const result = await request<{ resources: MyResource[] }>('/v1/me/resources', { token })
   return result.resources
+}
+
+export async function listDiscussions(gameId: string): Promise<DiscussionPost[]> {
+  const result = await request<{ posts: DiscussionPost[] }>(
+    `/v1/games/${encodeURIComponent(gameId)}/discussions`,
+  )
+  return result.posts
+}
+
+export async function createDiscussion(
+  gameId: string,
+  gameName: string,
+  category: DiscussionCategory,
+  title: string,
+  body: string,
+  token: string,
+): Promise<void> {
+  await request('/v1/discussions', {
+    method: 'POST',
+    token,
+    body: JSON.stringify({ gameId, gameName, category, title, body }),
+  })
+}
+
+export async function listReplies(postId: string): Promise<DiscussionReply[]> {
+  const result = await request<{ replies: DiscussionReply[] }>(
+    `/v1/discussions/${encodeURIComponent(postId)}/replies`,
+  )
+  return result.replies
+}
+
+export async function createReply(
+  postId: string,
+  body: string,
+  token: string,
+): Promise<void> {
+  await request(`/v1/discussions/${encodeURIComponent(postId)}/replies`, {
+    method: 'POST',
+    token,
+    body: JSON.stringify({ body }),
+  })
 }
 
 export async function voteResource(

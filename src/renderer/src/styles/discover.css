@@ -753,6 +753,45 @@
   background: #d8b77b;
 }
 
+.discover-detail-assets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.discover-detail-assets .discover-detail-get {
+  grid-column: 1 / -1;
+}
+
+.discover-asset-btn {
+  height: 31px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 239, 216, 0.15);
+  background: rgba(255, 245, 229, 0.035);
+  color: #d8c7ad;
+  font-size: 10.5px;
+}
+
+.discover-asset-btn:hover {
+  border-color: rgba(222, 184, 112, 0.42);
+  background: rgba(199, 166, 106, 0.1);
+  color: #f0d5a2;
+}
+
+.discover-detail-discussion {
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 239, 216, 0.14);
+  background: transparent;
+  color: #b7a78f;
+  font-size: 10.5px;
+}
+
+.discover-detail-discussion:hover {
+  border-color: rgba(222, 184, 112, 0.4);
+  color: #e8cf9f;
+}
+
 .discover-detail-store {
   border: 1px solid rgba(222, 184, 112, 0.42);
   background: rgba(190, 145, 78, 0.1);
