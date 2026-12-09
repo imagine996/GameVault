@@ -110,7 +110,7 @@ export function AccountPopover({
   return (
     <div
       className="account-modal-backdrop"
-      onClick={(event) => {
+      onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
