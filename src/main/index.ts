@@ -50,8 +50,8 @@ function resolveAppIconPath(): string {
 
 function resolveTrayIconPath(): string {
   return app.isPackaged
-    ? join(process.resourcesPath, 'tray-icon.png')
-    : join(app.getAppPath(), 'resources', 'tray-icon.png')
+    ? join(process.resourcesPath, 'icon.ico')
+    : join(app.getAppPath(), 'resources', 'icon.ico')
 }
 
 function showMainWindow(): void {
