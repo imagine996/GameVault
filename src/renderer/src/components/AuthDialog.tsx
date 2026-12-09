@@ -1,18 +1,31 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { login, register, type AuthSession } from '../api/client'
 
 interface AuthDialogProps {
   open: boolean
   onClose: () => void
   onSuccess: (session: AuthSession) => void
+  initialMode?: 'login' | 'register'
 }
 
-export function AuthDialog({ open, onClose, onSuccess }: AuthDialogProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+export function AuthDialog({
+  open,
+  onClose,
+  onSuccess,
+  initialMode = 'login',
+}: AuthDialogProps) {
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode)
+      setError('')
+    }
+  }, [initialMode, open])
 
   if (!open) return null
 

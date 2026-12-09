@@ -32,6 +32,20 @@ export interface ResourceItem {
   myVote: 'useful' | 'avoid' | null
 }
 
+export interface MyResource {
+  id: string
+  game_id: string
+  game_name: string | null
+  title: string
+  url: string
+  provider: string
+  note: string | null
+  status: 'pending' | 'approved' | 'rejected' | string
+  reject_reason: string | null
+  created_at: string
+  reviewed_at: string | null
+}
+
 class ApiError extends Error {
   constructor(
     message: string,
@@ -70,6 +84,17 @@ async function request<T>(
   return payload as T
 }
 
+const sessionListeners = new Set<() => void>()
+
+function notifySessionChange(): void {
+  for (const listener of sessionListeners) listener()
+}
+
+export function subscribeSession(listener: () => void): () => void {
+  sessionListeners.add(listener)
+  return () => sessionListeners.delete(listener)
+}
+
 export function getSession(): AuthSession | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
@@ -83,10 +108,12 @@ export function getSession(): AuthSession | null {
 
 export function setSession(session: AuthSession): void {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  notifySessionChange()
 }
 
 export function clearSession(): void {
   localStorage.removeItem(SESSION_KEY)
+  notifySessionChange()
 }
 
 export async function register(email: string, password: string): Promise<AuthSession> {
@@ -143,6 +170,11 @@ export async function openResource(
     method: 'POST',
     token,
   })
+}
+
+export async function myResources(token: string): Promise<MyResource[]> {
+  const result = await request<{ resources: MyResource[] }>('/v1/me/resources', { token })
+  return result.resources
 }
 
 export async function voteResource(

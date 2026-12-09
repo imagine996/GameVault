@@ -304,6 +304,7 @@ export default function App() {
             onDownload={() => setPage('下载')}
             activeDownloads={activeDownloads}
             onNotice={() => notify('暂时没有新的通知')}
+            notify={notify}
             downloadActive={page === '下载'}
           />
 

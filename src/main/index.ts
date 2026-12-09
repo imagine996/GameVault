@@ -242,6 +242,12 @@ function createWindow(): void {
             )
             await new Promise((resolve) => setTimeout(resolve, 500))
           }
+          if (process.env['GAMEVAULT_USER_MENU'] === '1') {
+            await mainWindow.webContents.executeJavaScript(
+              "document.querySelector('.user-avatar')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }))",
+            )
+            await new Promise((resolve) => setTimeout(resolve, 400))
+          }
           if (process.env['GAMEVAULT_RESOURCE_PANEL'] === '1') {
             await mainWindow.webContents.executeJavaScript(
               "document.querySelector('.discover-card')?.click()",

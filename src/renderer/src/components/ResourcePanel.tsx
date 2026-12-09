@@ -7,6 +7,7 @@ import {
   logout,
   openResource,
   setSession,
+  subscribeSession,
   voteResource,
   type AuthSession,
   type ResourceItem,
@@ -44,6 +45,8 @@ export function ResourcePanel({ gameId, gameName, notify, onClose }: ResourcePan
       setLoading(false)
     }
   }
+
+  useEffect(() => subscribeSession(() => setSessionState(getSession())), [])
 
   useEffect(() => {
     void load(session?.token ?? null)
