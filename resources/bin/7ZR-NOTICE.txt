@@ -1,0 +1,11 @@
+7zr.exe
+========
+
+Standalone 7-Zip extractor for .7z archives.
+
+Project: https://www.7-zip.org/
+License: GNU LGPL / 7-Zip license (see https://www.7-zip.org/license.txt)
+Download: https://www.7-zip.org/a/7zr.exe
+
+7-Zip is distributed as a separate executable and invoked only for .7z
+extraction. It is not linked into the Electron application.

@@ -1,0 +1,395 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  discoverCover,
+  discoverGames,
+  discoverGenres,
+  discoverHero,
+  type DiscoverGame,
+} from '../data/discover'
+import { gameDataSource, sourceRating } from '../data/source'
+import {
+  discoverRequirements,
+  requirementFields,
+  type PcRequirement,
+} from '../data/requirements'
+
+interface DiscoverPageProps {
+  query: string
+  notify: (message: string) => void
+  onOpenLibrary: () => void
+}
+
+type SortKey = 'popular' | 'new' | 'rating'
+
+const SORTS: Array<{ key: SortKey; label: string }> = [
+  { key: 'popular', label: '热度优先' },
+  { key: 'new', label: '最新发行' },
+  { key: 'rating', label: '评分最高' },
+]
+
+const FEATURED_IDS = ['elden-ring', 'cyberpunk-2077', 'black-myth-wukong']
+
+const year = (date: string) => date.slice(0, 4)
+const fullDate = (date: string) => {
+  const [y, m, d] = date.split('-')
+  return `${y} 年 ${Number(m)} 月 ${Number(d)} 日`
+}
+
+export function DiscoverPage({ query, notify, onOpenLibrary }: DiscoverPageProps) {
+  const [genre, setGenre] = useState('全部')
+  const [yearFilter, setYearFilter] = useState('全部')
+  const [sort, setSort] = useState<SortKey>('popular')
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [detail, setDetail] = useState<DiscoverGame | null>(null)
+  const [wishlist, setWishlist] = useState<Set<string>>(new Set())
+
+  const featured = useMemo(
+    () => FEATURED_IDS.map((id) => discoverGames.find((game) => game.id === id)).filter(
+      (game): game is DiscoverGame => Boolean(game),
+    ),
+    [],
+  )
+  const hero = featured[heroIndex % featured.length]
+
+  const games = useMemo(() => {
+    const keyword = query.trim().toLowerCase()
+    const list = discoverGames.filter((game) => {
+      const matchesGenre = genre === '全部' || game.genres.includes(genre)
+      const matchesYear =
+        yearFilter === '全部' || game.releaseDate.startsWith(yearFilter)
+      const matchesQuery =
+        !keyword ||
+        `${game.name} ${game.genres.join(' ')} ${game.platforms.join(' ')}`
+          .toLowerCase()
+          .includes(keyword)
+      return matchesGenre && matchesYear && matchesQuery
+    })
+    if (sort === 'popular') return list
+    return [...list].sort((a, b) => {
+      if (sort === 'new') return b.releaseDate.localeCompare(a.releaseDate)
+      return (sourceRating(b.id) ?? 0) - (sourceRating(a.id) ?? 0)
+    })
+  }, [genre, query, sort, yearFilter])
+
+  useEffect(() => {
+    if (!detail) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDetail(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [detail])
+
+  const toggleWishlist = (game: DiscoverGame) => {
+    setWishlist((current) => {
+      const next = new Set(current)
+      if (next.has(game.id)) {
+        next.delete(game.id)
+        notify(`已取消收藏「${game.name}」`)
+      } else {
+        next.add(game.id)
+        notify(`已收藏「${game.name}」`)
+      }
+      return next
+    })
+  }
+
+  const switchHero = (direction: number) => {
+    setHeroIndex((current) => (current + direction + featured.length) % featured.length)
+  }
+
+  const importLocalInstaller = async () => {
+    try {
+      const result = await window.api.library.importLocal()
+      if (result.canceled) return
+      if (result.kind === 'installer') {
+        notify(`已打开安装程序：${result.name ?? ''}`)
+      } else if (result.kind === 'archive') {
+        notify(`已解压到：${result.path ?? ''}`)
+      }
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  if (detail) {
+    const detailRating = sourceRating(detail.id)
+    const requirements = discoverRequirements[detail.id]
+    return (
+      <div className="discover-page discover-detail-page">
+        <button className="discover-back" onClick={() => setDetail(null)}>
+          <span>‹</span> 返回发现
+        </button>
+
+        <section className="discover-detail-hero">
+          <img
+            className="discover-detail-image"
+            src={discoverHero(detail.heroId ?? detail.coverId)}
+            alt=""
+            draggable={false}
+          />
+          <div className="discover-detail-shade" />
+          <div className="discover-detail-hero-copy">
+            <div className="discover-detail-kicker">GAME DETAIL</div>
+            <h1>{detail.name}</h1>
+            <div className="discover-detail-tags">
+              {detail.genres.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="discover-detail-layout">
+          <main className="discover-detail-main">
+            <section className="discover-detail-block">
+              <h2>游戏简介</h2>
+              <p>{detail.summary}</p>
+            </section>
+
+            <section className="discover-detail-block">
+              <h2>发行信息</h2>
+              <div className="discover-facts">
+                <div>
+                  <span>发行时间</span>
+                  <strong>{fullDate(detail.releaseDate)}</strong>
+                </div>
+                <div>
+                  <span>平台</span>
+                  <strong>{detail.platforms.join(' / ')}</strong>
+                </div>
+                <div>
+                  <span>类型</span>
+                  <strong>{detail.genres.join(' / ')}</strong>
+                </div>
+              </div>
+            </section>
+
+            <section className="discover-detail-block">
+              <h2>配置要求</h2>
+              {requirements ? (
+                <div className="discover-requirements">
+                  {(
+                    [
+                      ['最低配置', requirements.minimum],
+                      ['推荐配置', requirements.recommended],
+                    ] as Array<[string, PcRequirement]>
+                  ).map(([label, requirement]) => (
+                    <div className="discover-requirement" key={label}>
+                      <h3>{label}</h3>
+                      <dl>
+                        {requirementFields.map((field) => (
+                          <div key={field.key}>
+                            <dt>{field.label}</dt>
+                            <dd>{requirement[field.key]}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="discover-req-empty">该游戏配置要求暂未收录，请以商店页面为准。</p>
+              )}
+            </section>
+          </main>
+
+          <aside className="discover-detail-side">
+            <div className="discover-detail-cover">
+              <img
+                src={discoverCover(detail.coverId)}
+                alt={detail.name}
+                onError={(event) => {
+                  event.currentTarget.style.display = 'none'
+                }}
+              />
+              <span>{detail.name.slice(0, 1)}</span>
+            </div>
+            <div className="discover-detail-rating">
+              <strong>{detailRating ?? '—'}</strong>
+              <span>{gameDataSource.ratingLabel} 评分</span>
+            </div>
+            <button
+              className="discover-detail-store"
+              onClick={() =>
+                window.open(
+                  `https://store.steampowered.com/search/?term=${encodeURIComponent(detail.name)}`,
+                  '_blank',
+                )
+              }
+            >
+              正版购买
+            </button>
+            <button className="discover-detail-local" onClick={() => void importLocalInstaller()}>
+              添加本地安装包
+            </button>
+            <button
+              className={`discover-detail-fav ${wishlist.has(detail.id) ? 'active' : ''}`}
+              onClick={() => toggleWishlist(detail)}
+            >
+              {wishlist.has(detail.id) ? '已收藏' : '收藏'}
+            </button>
+          </aside>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="discover-page">
+      <header className="discover-header">
+        <div>
+          <h1>发现游戏</h1>
+          <p>从 IGDB 精选的游戏里，找到下一款想玩的。</p>
+        </div>
+        <span className="discover-source">数据来源：IGDB</span>
+      </header>
+
+      {hero && (
+        <section className="discover-hero">
+          <img
+            className="discover-hero-image"
+            src={discoverHero(hero.heroId ?? hero.coverId)}
+            alt=""
+            draggable={false}
+          />
+          <div className="discover-hero-shade" />
+          <div className="discover-hero-inner">
+            <div className="discover-hero-kicker">本日精选</div>
+            <h2>{hero.name}</h2>
+            <div className="discover-hero-tags">
+              {hero.genres.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </div>
+            <p>{hero.summary}</p>
+            <div className="discover-hero-meta">
+              <strong>{sourceRating(hero.id) ?? '—'}</strong>
+              <span>{gameDataSource.ratingLabel} 评分</span>
+              <i />
+              <span>发行时间</span>
+              <span>{fullDate(hero.releaseDate)}</span>
+            </div>
+            <div className="discover-hero-actions">
+              <button className="discover-primary" onClick={() => setDetail(hero)}>
+                查看详情
+              </button>
+              <button
+                className={`discover-secondary ${wishlist.has(hero.id) ? 'active' : ''}`}
+                onClick={() => toggleWishlist(hero)}
+              >
+                {wishlist.has(hero.id) ? '已收藏' : '收藏'}
+              </button>
+            </div>
+          </div>
+
+          <div className="discover-hero-controls">
+            <button aria-label="上一个" onClick={() => switchHero(-1)}>
+              ‹
+            </button>
+            <div className="discover-hero-dots">
+              {featured.map((game, index) => (
+                <button
+                  key={game.id}
+                  aria-label={`切换到 ${game.name}`}
+                  className={index === heroIndex ? 'active' : ''}
+                  onClick={() => setHeroIndex(index)}
+                />
+              ))}
+            </div>
+            <button aria-label="下一个" onClick={() => switchHero(1)}>
+              ›
+            </button>
+          </div>
+        </section>
+      )}
+
+      <div className="discover-toolbar">
+        <div className="discover-tabs">
+          {discoverGenres.map((item) => (
+            <button
+              key={item}
+              className={genre === item ? 'active' : ''}
+              onClick={() => setGenre(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div className="discover-toolbar-right">
+          <select
+            className="discover-sort discover-year"
+            value={yearFilter}
+            onChange={(event) => setYearFilter(event.target.value)}
+            aria-label="发行年份"
+          >
+            <option value="全部">全部年份</option>
+            {['2026', '2025', '2024', '2023', '2022', '2021', '2020'].map((item) => (
+              <option key={item} value={item}>
+                {item} 年
+              </option>
+            ))}
+          </select>
+          <span>{games.length} 款游戏</span>
+          <select
+            className="discover-sort"
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SortKey)}
+          >
+            {SORTS.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {games.length > 0 ? (
+        <div className="discover-grid">
+          {games.map((game) => (
+            <article
+              key={game.id}
+              className="discover-card"
+              onClick={() => setDetail(game)}
+            >
+              <div className="discover-cover">
+                <span className="discover-cover-fallback">{game.name.slice(0, 1)}</span>
+                <img
+                  src={discoverCover(game.coverId)}
+                  alt={game.name}
+                  loading="lazy"
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none'
+                  }}
+                />
+                <span className="discover-rating">{sourceRating(game.id) ?? '—'}</span>
+                <button
+                  className={`discover-wish ${wishlist.has(game.id) ? 'active' : ''}`}
+                  aria-label={wishlist.has(game.id) ? '取消收藏' : '收藏'}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    toggleWishlist(game)
+                  }}
+                >
+                  ♥
+                </button>
+              </div>
+              <div className="discover-card-name">{game.name}</div>
+              <div className="discover-card-meta">
+                <span>{year(game.releaseDate)}</span>
+                <span>{game.genres.slice(0, 2).join(' · ')}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="discover-empty">
+          <span>没有找到符合条件的游戏</span>
+          <button onClick={() => { setGenre('全部'); onOpenLibrary() }}>去游戏库看看</button>
+        </div>
+      )}
+
+    </div>
+  )
+}

@@ -1,0 +1,61 @@
+import type { DiscoverGame } from './discover'
+
+/** Compact seed rows: id, title, cover id, hero id, release date, genres, platforms. */
+type Seed = [string, string, string, string, string, string[], string[]]
+
+const seeds: Seed[] = [
+  ['the-last-of-us-part-ii', '最后生还者 第二部', 'co5ziw', '', '2020-06-19', ['动作', '冒险', '剧情'], ['PS5', 'PS4']],
+  ['doom-eternal', '毁灭战士：永恒', 'co3p5n', 'vjrwkmz57ape0mwsc5ha', '2020-03-20', ['射击', '动作'], ['PC', 'PS5', 'Xbox Series']],
+  ['animal-crossing-new-horizons', '集合啦！动物森友会', 'co3wls', 'sc6lt7', '2020-03-20', ['模拟', '休闲'], ['Switch']],
+  ['ori-and-the-will-of-the-wisps', '奥日与精灵意志', 'co2e1l', 'sc8fwu', '2020-03-11', ['平台', '动作', '冒险'], ['PC', 'Xbox Series', 'Switch']],
+  ["demon-s-souls", '恶魔之魂 重制版', 'co27sk', 'ajv943rdtmpg6zkob4xw', '2020-11-12', ['动作', 'RPG', '魂类'], ['PS5']],
+  ['crusader-kings-iii', '十字军之王 III', 'co90uu', 'sc7l82', '2020-09-01', ['策略', '模拟', 'RPG'], ['PC', 'PS5', 'Xbox Series']],
+  ['resident-evil-village', '生化危机 8：村庄', 'coab9q', 'sc99ko', '2021-05-07', ['生存', '恐怖', '动作'], ['PC', 'PS5', 'Xbox Series']],
+  ['halo-infinite', '光环：无限', 'co49b6', 'scytv1', '2021-12-08', ['射击', '动作', '科幻'], ['PC', 'Xbox Series']],
+  ['deathloop', '死亡循环', 'co4nzt', 'scdod7', '2021-09-14', ['射击', '动作', '解谜'], ['PC', 'PS5', 'Xbox Series']],
+  ['psychonauts-2', '脑航员 2', 'cob7mx', 'sc8g29', '2021-08-25', ['平台', '冒险', '动作'], ['PC', 'PS5', 'Xbox Series']],
+  ['ratchet-clank-rift-apart', '瑞奇与叮当：时空跳转', 'co2str', 'sc8bit', '2021-06-11', ['平台', '动作', '冒险'], ['PC', 'PS5']],
+  ['metroid-dread', '银河战士：生存恐惧', 'coba9g', 'scahuh', '2021-10-08', ['动作', '冒险', '平台'], ['Switch']],
+  ['returnal', '死亡回归', 'coa7nx', 'scybav', '2021-04-30', ['射击', '动作', '科幻'], ['PC', 'PS5']],
+  ['hitman-3', '杀手 3', 'co29lt', 'sc8bi7', '2021-01-20', ['潜行', '动作', '解谜'], ['PC', 'PS5', 'Xbox Series']],
+  ['stray', '迷失', 'co4tt2', 'sc8bil', '2022-07-19', ['冒险', '解谜', '独立'], ['PC', 'PS5', 'PS4']],
+  ['vampire-survivors', '吸血鬼幸存者', 'coachw', 'scyr9z', '2022-10-20', ['动作', 'Roguelike', '独立'], ['PC', 'Switch', 'PS5']],
+  ['neon-white', '霓虹白客', 'co2tgh', 'sc9277', '2022-06-16', ['动作', '射击', '平台'], ['PC', 'PS5', 'Switch']],
+  ['sifu', '师父', 'co4h5s', 'sc9370', '2022-02-08', ['动作', '格斗', '独立'], ['PC', 'PS5', 'Xbox Series']],
+  ['xenoblade-chronicles-3', '异度神剑 3', 'co4ocq', 'scftr4', '2022-07-29', ['RPG', '开放世界', '剧情'], ['Switch']],
+  ['a-plague-tale-requiem', '瘟疫传说：安魂曲', 'co5pwb', 'scg9lw', '2022-10-18', ['动作', '冒险', '剧情'], ['PC', 'PS5', 'Xbox Series']],
+  ['the-legend-of-zelda-tears-of-the-kingdom', '塞尔达传说：王国之泪', 'co5vmg', 'sc6lnr', '2023-05-12', ['动作', '冒险', '开放世界'], ['Switch']],
+  ['marvel-s-spider-man-2', '漫威蜘蛛侠 2', 'cobg1k', 'scfeho', '2023-10-20', ['动作', '开放世界', '冒险'], ['PS5']],
+  ['lies-of-p', '匹诺曹的谎言', 'co6lxr', 'sc9oa7', '2023-09-19', ['动作', 'RPG', '魂类'], ['PC', 'PS5', 'Xbox Series']],
+  ['hi-fi-rush', '完美音浪', 'co6219', 'sckrmg', '2023-01-25', ['动作', '节奏', '独立'], ['PC', 'PS5', 'Xbox Series']],
+  ['dave-the-diver', '潜水员戴夫', 'coaav7', 'scq1g9', '2023-06-28', ['冒险', '模拟', '独立'], ['PC', 'Switch', 'PS5']],
+  ['sea-of-stars', '星之海', 'co215b', 'scf2re', '2023-08-29', ['RPG', '回合制', '独立'], ['PC', 'Switch', 'PS5']],
+  ['astro-bot', '宇宙机器人', 'coba3k', 'scsiqf', '2024-09-06', ['平台', '动作', '冒险'], ['PS5']],
+  ['metaphor-refantazio', '暗喻幻想：ReFantazio', 'co8d9t', '', '2024-10-11', ['RPG', '回合制', '剧情'], ['PC', 'PS5', 'Xbox Series']],
+  ['final-fantasy-vii-rebirth', '最终幻想 7 重生', 'cob9k6', 'scojfk', '2024-02-29', ['RPG', '动作', '开放世界'], ['PC', 'PS5']],
+  ['helldivers-2', '绝地潜兵 2', 'coabbf', 'scmngn', '2024-02-08', ['射击', '合作', '动作'], ['PC', 'PS5']],
+  ['balatro', '小丑牌', 'co9f4g', 'scv0wl', '2024-02-20', ['策略', 'Roguelike', '独立'], ['PC', 'Switch', 'PS5']],
+  ['animal-well', '动物井', 'co4hdh', 'scfttp', '2024-05-09', ['解谜', '平台', '独立'], ['PC', 'Switch', 'PS5']],
+  ['indiana-jones-and-the-great-circle', '夺宝奇兵：古老之圈', 'co7nbc', 'scq5st', '2024-12-09', ['动作', '冒险', '解谜'], ['PC', 'Xbox Series', 'PS5']],
+  ['monster-hunter-wilds', '怪物猎人：荒野', 'co904o', '', '2025-02-28', ['动作', 'RPG', '开放世界'], ['PC', 'PS5', 'Xbox Series']],
+  ['kingdom-come-deliverance-ii', '天国：拯救 2', 'co8qmv', '', '2025-02-04', ['RPG', '开放世界', '剧情'], ['PC', 'PS5', 'Xbox Series']],
+  ['split-fiction', '双影奇境', 'co95gf', 'scus27', '2025-03-06', ['冒险', '合作', '平台'], ['PC', 'PS5', 'Xbox Series']],
+  ['clair-obscur-expedition-33', '光与影：33 号远征队', 'co9gam', 'scsoee', '2025-04-24', ['RPG', '回合制', '剧情'], ['PC', 'PS5', 'Xbox Series']],
+  ['ghost-of-yotei', '羊蹄山之魂', 'co9coo', 'sctzwr', '2025-10-02', ['动作', '开放世界', '冒险'], ['PS5']],
+  ['grand-theft-auto-vi', '侠盗猎车手 VI', 'co9rwo', 'scwpqj', '2026-05-26', ['动作', '开放世界', '犯罪'], ['PS5', 'Xbox Series']],
+  ['fable', '神鬼寓言', 'cobc6d', '', '2026-12-31', ['RPG', '开放世界', '奇幻'], ['PC', 'Xbox Series']],
+  ['crimson-desert', '红色沙漠', 'coaqai', 'sc11et8', '2026-03-31', ['动作', '开放世界', 'RPG'], ['PC', 'PS5', 'Xbox Series']],
+]
+
+export const catalog2020to2026: DiscoverGame[] = seeds.map(
+  ([id, name, coverId, heroId, releaseDate, genres, platforms]) => ({
+    id,
+    name,
+    coverId,
+    heroId: heroId || undefined,
+    genres,
+    releaseDate,
+    summary: `${name} 是 ${releaseDate.slice(0, 4)} 年发行的${genres.slice(0, 2).join('、')}作品。`,
+    platforms,
+  }),
+)

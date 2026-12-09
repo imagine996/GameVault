@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+.cache/
+*.log
+screenshot*.png
+.DS_Store
+.env
+.env.*
+*.lnk
+.vscode/
+.idea/

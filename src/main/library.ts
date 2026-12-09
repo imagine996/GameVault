@@ -1,0 +1,259 @@
+import { EventEmitter } from 'node:events'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { spawn, type ChildProcess } from 'node:child_process'
+
+export interface LibraryGame {
+  id: string
+  gameId: string
+  name: string
+  title: string
+  tags: string[]
+  description: string
+  sub: string
+  cover: string
+  image: string
+  atmosphere: string
+  installed: boolean
+  executable: string
+  installDir: string
+  playtimeSeconds: number
+  lastLaunchedAt: number
+  cloudSave: string
+  modifier: string
+  source: 'legacy' | 'scan' | 'manual'
+}
+
+interface StoredLibrary {
+  games: LibraryGame[]
+}
+
+const DEFAULT_GAMES_DIR = 'F:\\tvgames'
+
+/** Reads the local game library from the legacy client database / install manifests. */
+export class GameLibrary extends EventEmitter {
+  private readonly storePath: string
+  private games: LibraryGame[] = []
+  private running = new Map<string, ChildProcess>()
+
+  constructor(private readonly userDataDir: string) {
+    super()
+    this.storePath = join(userDataDir, 'library.json')
+  }
+
+  async init(): Promise<void> {
+    mkdirSync(this.userDataDir, { recursive: true })
+    this.load()
+    await this.refresh()
+  }
+
+  list(): LibraryGame[] {
+    return [...this.games].sort((a, b) => {
+      if (a.installed !== b.installed) return Number(b.installed) - Number(a.installed)
+      return b.lastLaunchedAt - a.lastLaunchedAt
+    })
+  }
+
+  async refresh(): Promise<void> {
+    this.importLegacyDb()
+    this.scanInstallManifests()
+    this.save()
+    this.emit('update', this.list())
+  }
+
+  async launch(id: string): Promise<void> {
+    const game = this.games.find((item) => item.gameId === id)
+    if (!game || !game.installed || !game.executable || !existsSync(game.executable)) {
+      throw new Error('游戏未安装或启动文件不存在')
+    }
+    if (this.running.has(id)) {
+      throw new Error('游戏已经在运行')
+    }
+
+    const startedAt = Date.now()
+    const child = spawn(game.executable, [], {
+      cwd: game.installDir || dirname(game.executable),
+      stdio: 'ignore',
+      windowsHide: false,
+    })
+
+    this.running.set(id, child)
+    game.lastLaunchedAt = startedAt
+    this.save()
+    this.emit('update', this.list())
+
+    child.once('error', () => {
+      this.running.delete(id)
+    })
+    child.once('exit', () => {
+      this.running.delete(id)
+      game.playtimeSeconds += Math.max(0, Math.round((Date.now() - startedAt) / 1000))
+      game.lastLaunchedAt = Date.now()
+      this.save()
+      this.emit('update', this.list())
+    })
+  }
+
+  private load(): void {
+    if (!existsSync(this.storePath)) return
+    try {
+      const parsed = JSON.parse(readFileSync(this.storePath, 'utf8')) as StoredLibrary
+      if (Array.isArray(parsed.games)) this.games = parsed.games
+    } catch {
+      this.games = []
+    }
+  }
+
+  private save(): void {
+    try {
+      writeFileSync(this.storePath, JSON.stringify({ games: this.games }, null, 2), 'utf8')
+    } catch {
+      // Library persistence is best-effort.
+    }
+  }
+
+  private upsert(game: LibraryGame): void {
+    const index = this.games.findIndex((item) => item.gameId === game.gameId)
+    if (index >= 0) {
+      const old = this.games[index]
+      this.games[index] = {
+        ...old,
+        ...game,
+        // Our own playtime must survive a legacy refresh.
+        playtimeSeconds: Math.max(old.playtimeSeconds, game.playtimeSeconds),
+        lastLaunchedAt: Math.max(old.lastLaunchedAt, game.lastLaunchedAt),
+      }
+    } else {
+      this.games.push(game)
+    }
+  }
+
+  private importLegacyDb(): void {
+    const appData = process.env.APPDATA
+    if (!appData) return
+    const dbPath = join(appData, 'xunlei-game-assistant', 'app-v2.db')
+    if (!existsSync(dbPath)) return
+
+    try {
+      const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite')
+      const db = new DatabaseSync(dbPath, { readOnly: true })
+      const rows = db
+        .prepare(
+          `select name, chinese_name, executable, game_id, install_dir, platform,
+                  last_launched_at, head_img
+           from games`,
+        )
+        .all() as Array<Record<string, unknown>>
+
+      let playtimeRows: Array<Record<string, unknown>> = []
+      try {
+        playtimeRows = db
+          .prepare(
+            `select game_id, sum(duration_seconds) as total
+             from playtime_segments group by game_id`,
+          )
+          .all() as Array<Record<string, unknown>>
+      } catch {
+        playtimeRows = []
+      }
+      db.close()
+
+      const playtimeByGame = new Map(
+        playtimeRows.map((row) => [String(row.game_id), Number(row.total) || 0]),
+      )
+
+      for (const row of rows) {
+        const platform = Number(row.platform)
+        if (platform < 0) continue
+
+        const gameId = String(row.game_id ?? '')
+        const name = String(row.chinese_name || row.name || gameId)
+        const executable = String(row.executable ?? '')
+        const installDir = String(row.install_dir ?? '')
+        const installed = Boolean(executable && existsSync(executable))
+        const cover = String(row.head_img ?? '')
+        const lastLaunchedAt = Number(row.last_launched_at ?? 0) * 1000
+
+        this.upsert({
+          id: gameId,
+          gameId,
+          name,
+          title: String(row.name ?? name).toUpperCase(),
+          tags: ['本地游戏'],
+          description: installed ? '本地游戏库中的已安装游戏。' : '该游戏尚未安装到本地。',
+          sub: installed ? '点击启动游戏' : '安装后即可启动',
+          cover,
+          image: cover,
+          atmosphere: cover,
+          installed,
+          executable,
+          installDir,
+          playtimeSeconds: playtimeByGame.get(gameId) ?? 0,
+          lastLaunchedAt,
+          cloudSave: '未启用',
+          modifier: '未启用',
+          source: 'legacy',
+        })
+      }
+    } catch (error) {
+      console.warn('[library] legacy import failed:', error)
+    }
+  }
+
+  private scanInstallManifests(): void {
+    const root = process.env.GAMEVAULT_GAMES_DIR ?? DEFAULT_GAMES_DIR
+    if (!existsSync(root)) return
+
+    const { readdirSync } = require('node:fs') as typeof import('node:fs')
+    let entries: string[] = []
+    try {
+      entries = readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+    } catch {
+      return
+    }
+
+    for (const entry of entries) {
+      const manifestPath = join(root, entry, '.xlasgame-install-manifest.json')
+      if (!existsSync(manifestPath)) continue
+      try {
+        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>
+        const gameId = String(manifest.gameID ?? entry)
+        const executable = String(manifest.executable ?? manifest.game_executable ?? '')
+        const installDir = String(manifest.install_dir ?? join(root, entry))
+        const installed = Boolean(executable && existsSync(executable))
+        const existing = this.games.find((game) => game.gameId === gameId)
+        if (existing) {
+          existing.installed = installed
+          existing.executable = executable || existing.executable
+          existing.installDir = installDir || existing.installDir
+          continue
+        }
+
+        this.upsert({
+          id: gameId,
+          gameId,
+          name: entry,
+          title: entry.toUpperCase(),
+          tags: ['本地游戏'],
+          description: installed ? '本地游戏库中的已安装游戏。' : '该游戏尚未安装到本地。',
+          sub: installed ? '点击启动游戏' : '安装后即可启动',
+          cover: '',
+          image: '',
+          atmosphere: '',
+          installed,
+          executable,
+          installDir,
+          playtimeSeconds: 0,
+          lastLaunchedAt: 0,
+          cloudSave: '未启用',
+          modifier: '未启用',
+          source: 'scan',
+        })
+      } catch {
+        // Ignore malformed manifests.
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "gamevault",
+  "version": "0.1.0",
+  "description": "GameVault — desktop game library with an open-source download engine",
+  "main": "./out/main/index.js",
+  "author": "imagine996",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imagine996/GameVault.git"
+  },
+  "homepage": "https://github.com/imagine996/GameVault",
+  "bugs": {
+    "url": "https://github.com/imagine996/GameVault/issues"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "electron": "40.10.6",
+    "electron-vite": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

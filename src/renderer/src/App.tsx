@@ -1,0 +1,404 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Sidebar } from './components/Sidebar'
+import { Topbar } from './components/Topbar'
+import { HomePage } from './components/HomePage'
+import { DiscoverPage } from './components/DiscoverPage'
+import { SettingsPage } from './components/SettingsPage'
+import { DownloadsPage } from './components/DownloadsPage'
+import { LibraryPage } from './components/LibraryPage'
+import { Toast } from './components/Toast'
+import { games, type Game } from './data/games'
+import type { LibraryGamePayload } from './global'
+import type { DownloadSettings, DownloadSnapshot, DownloadTask } from './types'
+
+function formatSpeedLimit(bytesPerSecond: number): string {
+  return `${Math.round(bytesPerSecond / 1024 / 1024)} MB/s`
+}
+
+function formatLastLaunch(timestamp: number): string {
+  if (!timestamp) return '从未运行'
+  const date = new Date(timestamp)
+  const now = new Date()
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate()
+  if (sameDay) {
+    return `今天 ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  }
+  return `${date.getMonth() + 1}月${date.getDate()}日`
+}
+
+function toLibraryGame(item: LibraryGamePayload): Game {
+  const hours = Math.round((item.playtimeSeconds / 3600) * 10) / 10
+  const lastPlayed = formatLastLaunch(item.lastLaunchedAt)
+  const legacySlugs: Record<string, string> = {
+    '5793609208': 'elden-ring',
+    '5743311900': 'cyberpunk-2077',
+  }
+  return {
+    id: item.id,
+    gameId: item.gameId,
+    igdbSlug: legacySlugs[item.gameId],
+    name: item.name,
+    title: item.title || item.name,
+    tags: item.tags.length ? item.tags : ['本地游戏'],
+    image: item.image || undefined,
+    cover: `linear-gradient(150deg, #251b12, #6f4b2a)`,
+    initial: item.name.slice(0, 1),
+    atmosphere: item.atmosphere || item.image || undefined,
+    meta: item.installed ? `◷ 最近游玩：${lastPlayed}` : '未安装',
+    installed: item.installed,
+    playtime: hours,
+    lastPlayed,
+    description: item.description,
+    sub: item.sub,
+    cloudSave: item.cloudSave,
+    modifier: item.modifier,
+    playtimeSeconds: item.playtimeSeconds,
+  }
+}
+
+export default function App() {
+  const [page, setPage] = useState(() =>
+    window.location.hash === '#library'
+      ? '游戏库'
+      : window.location.hash === '#settings'
+        ? '设置'
+        : window.location.hash === '#discover'
+          ? '发现'
+          : window.location.hash === '#downloads'
+            ? '下载'
+            : '首页',
+  )
+  const [query, setQuery] = useState('')
+  const [heroGame, setHeroGame] = useState<(typeof games)[number] | null>(games[0])
+  const [libraryGames, setLibraryGames] = useState<Game[]>([])
+  const [librarySelectedId, setLibrarySelectedId] = useState('')
+  const workspaceRef = useRef<HTMLDivElement>(null)
+  const [toast, setToast] = useState('')
+  const toastTimer = useRef<number | undefined>(undefined)
+
+
+  const [tasks, setTasks] = useState<DownloadTask[]>([])
+  const [engineError, setEngineError] = useState<string | null>(null)
+  const [downloadDir, setDownloadDir] = useState('')
+  const [settings, setSettings] = useState<DownloadSettings>({
+    speedLimit: 0,
+    maxConcurrent: 5,
+    autoInstall: false,
+  })
+
+  const notify = (message: string) => {
+    setToast(message)
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(''), 2200)
+  }
+
+  const applySnapshot = (snapshot: DownloadSnapshot) => {
+    setTasks(snapshot.tasks)
+    setEngineError(snapshot.engineError)
+    setDownloadDir(snapshot.downloadDir)
+    if (snapshot.settings) setSettings(snapshot.settings)
+  }
+
+  useEffect(() => {
+    let mounted = true
+    window.api.download
+      .list()
+      .then((snapshot) => {
+        if (mounted) applySnapshot(snapshot)
+      })
+      .catch((error: Error) => {
+        if (mounted) setEngineError(error.message)
+      })
+
+    const unsubscribe = window.api.download.onProgress((snapshot) => {
+      applySnapshot(snapshot)
+    })
+
+    return () => {
+      mounted = false
+      unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    let mounted = true
+    const applyLibrary = (items: LibraryGamePayload[]) => {
+      if (!mounted) return
+      const mapped = items.map(toLibraryGame)
+      setLibraryGames(mapped)
+      setLibrarySelectedId((current) =>
+        mapped.some((game) => game.id === current) ? current : mapped[0]?.id ?? '',
+      )
+      setHeroGame((current) => {
+        const stillThere = current && mapped.find((game) => game.id === current.id)
+        return stillThere ?? mapped.find((game) => game.installed) ?? mapped[0] ?? current
+      })
+    }
+
+    window.api.library
+      .list()
+      .then(applyLibrary)
+      .catch((error: Error) => notify(`游戏库读取失败：${error.message}`))
+
+    const unsubscribe = window.api.library.onUpdate(applyLibrary)
+    return () => {
+      mounted = false
+      unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    workspaceRef.current?.scrollTo({ top: 0, behavior: 'auto' })
+  }, [page])
+
+  useEffect(() => {
+    if (window.location.hash === '#downloads') setPage('下载')
+    if (window.location.hash === '#library') setPage('游戏库')
+    if (window.location.hash === '#settings') setPage('设置')
+    if (window.location.hash === '#discover') setPage('发现')
+  }, [])
+
+  const libraryTotalHours = useMemo(
+    () => Math.round(libraryGames.reduce((sum, game) => sum + game.playtime, 0) * 10) / 10,
+    [libraryGames],
+  )
+  const installedCount = libraryGames.filter((game) => game.installed).length
+  const recommendations = useMemo(() => {
+    const normalize = (name: string) => name.replace(/\s+/g, '').toLowerCase()
+    const owned = new Set(libraryGames.map((item) => normalize(item.name)))
+    return games.filter((game) => !owned.has(normalize(game.name))).slice(0, 4)
+  }, [libraryGames])
+
+  const activeDownloads = tasks.filter(
+    (task) => task.status === 'downloading' || task.status === 'queued',
+  ).length
+
+  const addDownload = async (url: string): Promise<boolean> => {
+    try {
+      await window.api.download.add(url)
+      const snapshot = await window.api.download.list()
+      applySnapshot(snapshot)
+      notify('已加入下载任务')
+      return true
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+      return false
+    }
+  }
+
+  const pauseTask = async (id: string) => {
+    try {
+      await window.api.download.pause(id)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const resumeTask = async (id: string) => {
+    try {
+      await window.api.download.resume(id)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const removeTask = async (id: string) => {
+    try {
+      await window.api.download.remove(id)
+      notify('已移除下载任务')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const launchLibraryGame = async (game: Game) => {
+    try {
+      await window.api.library.launch(game.id)
+      notify(`已启动 ${game.name}，开始记录本次游戏时长`)
+      const items = await window.api.library.list()
+      setLibraryGames(items.map(toLibraryGame))
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const changeSpeedLimit = async (bytesPerSecond: number) => {
+    try {
+      await window.api.download.setSpeedLimit(bytesPerSecond)
+      notify(bytesPerSecond === 0 ? '已取消限速' : `已限速 ${formatSpeedLimit(bytesPerSecond)}`)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const changeConcurrency = async (count: number) => {
+    try {
+      await window.api.download.setMaxConcurrent(count)
+      notify(`同时下载任务数：${count}`)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const changeTaskLimit = async (id: string, bytesPerSecond: number) => {
+    try {
+      await window.api.download.setTaskLimit(id, bytesPerSecond)
+      notify(
+        bytesPerSecond === 0
+          ? '本任务已改回跟随全局限速'
+          : `本任务限速 ${formatSpeedLimit(bytesPerSecond)}`,
+      )
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const changeAutoInstall = async (enabled: boolean) => {
+    try {
+      await window.api.download.setAutoInstall(enabled)
+      notify(enabled ? '下载完成后自动安装/解压' : '已关闭自动安装')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const installTask = async (id: string) => {
+    try {
+      await window.api.download.install(id)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const navigate = (next: string) => {
+    if (
+      next === '首页' ||
+      next === '游戏库' ||
+      next === '设置' ||
+      next === '发现' ||
+      next === '下载'
+    ) {
+      setPage(next)
+      return
+    }
+    notify(`「${next}」页面开发中`)
+  }
+
+  return (
+    <>
+      <div className="app">
+        <Sidebar
+          page={page}
+          onNavigate={navigate}
+          totalHours={libraryGames.length ? libraryTotalHours : 0}
+          gameCount={libraryGames.length || games.length}
+        />
+
+        <main className="main">
+          <Topbar
+            search={query}
+            onSearch={setQuery}
+            onDownload={() => setPage('下载')}
+            activeDownloads={activeDownloads}
+            onNotice={() => notify('暂时没有新的通知')}
+            downloadActive={page === '下载'}
+          />
+
+          <div
+            key={page}
+            ref={workspaceRef}
+            className={`workspace ${
+              page === '游戏库'
+                ? 'library-workspace'
+                : page === '设置'
+                  ? 'settings-workspace'
+                  : page === '发现'
+                    ? 'discover-workspace'
+                    : page === '下载'
+                      ? 'downloads-workspace'
+                      : 'home-workspace'
+            }`}
+          >
+            {page === '首页' ? (
+              <HomePage
+                games={libraryGames.length ? libraryGames : games}
+                recommendations={recommendations}
+                selectedGame={heroGame}
+                onSelectGame={(game) => {
+                  if (!game.installed) {
+                    notify(`「${game.name}」尚未安装，请到游戏库安装`)
+                    return
+                  }
+                  setHeroGame(game)
+                }}
+                onPlayGame={(game) => {
+                  if (game.gameId) void launchLibraryGame(game)
+                  else notify(`正在启动 ${game.name}…（演示）`)
+                }}
+                onOpenLibrary={() => {
+                  setQuery('')
+                  setPage('游戏库')
+                }}
+                onOpenDiscover={() => {
+                  setQuery('')
+                  setPage('发现')
+                }}
+                query={query}
+                totalHours={libraryGames.length ? libraryTotalHours : 0}
+                installedCount={
+                  libraryGames.length ? installedCount : games.filter((game) => game.installed).length
+                }
+              />
+            ) : page === '游戏库' ? (
+              <LibraryPage
+                games={libraryGames}
+                selectedId={librarySelectedId}
+                onSelect={(game) => {
+                  setLibrarySelectedId(game.id)
+                  setHeroGame(game)
+                }}
+                onPlay={(game) => void launchLibraryGame(game)}
+                onInstall={(game) => {
+                  setPage('下载')
+                  notify(`请为「${game.name}」添加安装包下载链接`)
+                }}
+                onMore={(game) => notify(`「${game.name}」更多操作：属性 · 文件位置 · 卸载`)}
+              />
+            ) : page === '发现' ? (
+              <DiscoverPage
+                query={query}
+                notify={notify}
+                onOpenLibrary={() => setPage('游戏库')}
+              />
+            ) : page === '下载' ? (
+              <DownloadsPage
+                tasks={tasks}
+                engineError={engineError}
+                downloadDir={downloadDir}
+                settings={settings}
+                onSpeedLimit={(value) => void changeSpeedLimit(value)}
+                onConcurrency={(value) => void changeConcurrency(value)}
+                onAutoInstall={(enabled) => void changeAutoInstall(enabled)}
+                onTaskLimit={(id, value) => void changeTaskLimit(id, value)}
+                onInstall={(id) => void installTask(id)}
+                onAdd={addDownload}
+                onPause={(id) => void pauseTask(id)}
+                onResume={(id) => void resumeTask(id)}
+                onRemove={(id) => void removeTask(id)}
+                onReveal={(id) => void window.api.download.reveal(id)}
+                onOpenDir={() => void window.api.download.openDir()}
+              />
+            ) : (
+              <SettingsPage notify={notify} />
+            )}
+          </div>
+        </main>
+      </div>
+
+      <Toast message={toast} />
+    </>
+  )
+}

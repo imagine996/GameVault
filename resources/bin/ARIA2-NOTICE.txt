@@ -1,0 +1,16 @@
+aria2c 1.37.0
+=============
+
+This directory contains the unmodified aria2c.exe binary from the official
+aria2 1.37.0 Windows x64 build:
+
+  https://github.com/aria2/aria2/releases/tag/release-1.37.0
+
+aria2 is free software licensed under the GNU General Public License v2.0.
+The full license text is in COPYING in this directory.
+
+Source code for aria2 1.37.0:
+  https://github.com/aria2/aria2/tree/release-1.37.0
+
+GameVault invokes aria2c.exe as a separate process through aria2's JSON-RPC
+interface; it does not link aria2 into the Electron application.

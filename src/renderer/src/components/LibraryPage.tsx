@@ -1,0 +1,188 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Game } from '../data/games'
+import heroArt from '../assets/01-hero.jpg'
+import eventArt from '../assets/08-event-bg.jpg'
+
+interface LibraryPageProps {
+  games: Game[]
+  selectedId: string
+  onSelect: (game: Game) => void
+  onPlay: (game: Game) => void
+  onInstall: (game: Game) => void
+  onMore: (game: Game) => void
+}
+
+export function LibraryPage({
+  games,
+  selectedId,
+  onSelect,
+  onPlay,
+  onInstall,
+  onMore,
+}: LibraryPageProps) {
+  const selected = games.find((game) => game.id === selectedId) ?? games[0]
+  const selectedRef = useRef<HTMLButtonElement | null>(null)
+
+  const background =
+    selected?.gameId === '5793609208'
+      ? heroArt
+      : selected?.gameId === '5743311900'
+        ? eventArt
+        : selected?.atmosphere ?? selected?.image ?? selected?.cover ?? ''
+  const [currentBackground, setCurrentBackground] = useState(background)
+  const [previousBackground, setPreviousBackground] = useState<string | null>(null)
+  const currentBackgroundRef = useRef(background)
+
+  useEffect(() => {
+    if (!background || background === currentBackgroundRef.current) return
+    const previous = currentBackgroundRef.current
+    currentBackgroundRef.current = background
+    setPreviousBackground(previous)
+    setCurrentBackground(background)
+    const timer = window.setTimeout(() => setPreviousBackground(null), 750)
+    return () => window.clearTimeout(timer)
+  }, [background])
+
+  useEffect(() => {
+    selectedRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center',
+    })
+  }, [selectedId])
+
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      const index = games.findIndex((game) => game.id === selected?.id)
+      if (index < 0) return
+      const next =
+        event.key === 'ArrowRight'
+          ? games[Math.min(games.length - 1, index + 1)]
+          : games[Math.max(0, index - 1)]
+      if (next && next.id !== selected?.id) onSelect(next)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [games, onSelect, selected])
+
+  const totalHours = useMemo(
+    () => Math.round(games.reduce((sum, game) => sum + game.playtime, 0) * 10) / 10,
+    [games],
+  )
+
+  if (!selected) {
+    return (
+      <div className="library-view library-empty-view">
+        <div className="library-vignette" />
+        <div className="library-empty-state">
+          <strong>本地游戏库为空</strong>
+          <span>没有检测到已安装游戏，请先下载安装，或使用「添加游戏」。</span>
+        </div>
+      </div>
+    )
+  }
+
+  const installed = selected.installed
+  const cloudSave = selected.cloudSave ?? (installed ? '未启用' : '—')
+  const modifier = selected.modifier ?? '未启用'
+
+  return (
+    <div className="library-view">
+      {previousBackground && (
+        <div
+          className="library-bg library-bg-previous"
+          style={{ backgroundImage: `url(${previousBackground})` }}
+        />
+      )}
+      <div
+        className="library-bg library-bg-current"
+        style={{ backgroundImage: `url(${currentBackground})` }}
+      />
+      <div className="library-vignette" />
+      <div className="library-grain" />
+
+      <div className="library-total-pill">
+        总游戏时长 <strong>{totalHours}</strong> <span>›</span>
+      </div>
+
+      <section className="library-game-info" key={selected.id}>
+        <div className="library-game-kicker">GAME LIBRARY</div>
+        <h1>{selected.name}</h1>
+
+        <div className="library-meta-row">
+          <div className="library-meta-item">
+            <span>游戏时长</span>
+            <strong>{installed ? `${selected.playtime} 小时` : '—'}</strong>
+          </div>
+          <div className="library-meta-item">
+            <span>最近运行</span>
+            <strong>{installed ? selected.lastPlayed : '—'}</strong>
+          </div>
+          <div className="library-meta-item">
+            <span>云存档</span>
+            <strong>{cloudSave}</strong>
+          </div>
+          <div className="library-meta-item">
+            <span>修改器</span>
+            {installed && modifier !== '未启用' ? (
+              <button className="library-link" onClick={() => onMore(selected)}>
+                {modifier} <span>›</span>
+              </button>
+            ) : (
+              <strong>{modifier}</strong>
+            )}
+          </div>
+        </div>
+
+        <div className="library-action-row">
+          <button
+            className="library-launch"
+            onClick={() => {
+              if (installed) onPlay(selected)
+              else onInstall(selected)
+            }}
+          >
+            {installed ? '启动游戏' : '安装游戏'}
+            <span>→</span>
+          </button>
+          <button className="library-more" onClick={() => onMore(selected)}>
+            ···
+          </button>
+        </div>
+      </section>
+
+      <div className="library-dock">
+        <div className="library-dock-strip">
+          {games.map((game) => {
+            const active = game.id === selected.id
+            return (
+              <button
+                key={game.id}
+                ref={active ? selectedRef : null}
+                className={`library-thumb ${active ? 'active' : ''}`}
+                onClick={() => onSelect(game)}
+              >
+                <span className="library-thumb-cover">
+                  {game.image ? (
+                    <img src={game.image} alt={game.name} />
+                  ) : (
+                    <span className="library-thumb-fallback" style={{ background: game.cover }}>
+                      {game.initial}
+                    </span>
+                  )}
+                  {!game.installed && <span className="library-thumb-empty">无本地内容</span>}
+                </span>
+              </button>
+            )
+          })}
+
+          <button className="library-thumb library-add-card" onClick={() => onMore(selected)}>
+            <span className="library-thumb-add">+</span>
+            <span className="library-thumb-name">添加游戏</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

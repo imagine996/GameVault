@@ -1,0 +1,407 @@
+/* Shared visual rhythm: native desktop density, restrained bronze surfaces. */
+
+.hero {
+  border-radius: 12px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22) !important;
+}
+
+.hero-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 46%;
+  display: block;
+  pointer-events: none;
+}
+
+.hero:before,
+.hero:after {
+  z-index: 1;
+}
+
+.hero-copy,
+.hero-actions {
+  z-index: 2;
+}
+
+.hero-dots {
+  z-index: 3;
+}
+
+.hero-kicker {
+  font-size: 10.5px;
+  letter-spacing: 4px;
+}
+
+.hero-title {
+  font-size: clamp(42px, 4vw, 60px);
+  letter-spacing: 4px;
+}
+
+.hero-sub {
+  margin: 14px 0 16px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.hero-meta {
+  gap: 7px;
+  margin-bottom: 20px;
+}
+
+.hero-meta span {
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 10.5px;
+}
+
+.hero-rating small {
+  margin-left: 3px;
+  color: rgba(232, 207, 159, 0.62);
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+}
+
+.hero-actions .primary {
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.hero-actions .round-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+}
+
+.hero-dots span {
+  height: 5px;
+}
+
+/* Sidebar */
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.brand-name {
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+
+.nav button {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 8px;
+  gap: 14px;
+  font-size: 13.5px;
+}
+
+.nav button .ico {
+  font-size: 16px;
+}
+
+.playtime-mini {
+  border-radius: 12px;
+  background: rgba(255, 245, 229, 0.035);
+  border-color: rgba(255, 239, 216, 0.1);
+}
+
+.playtime-mini:after {
+  display: none;
+}
+
+.eyebrow {
+  font-size: 10.5px;
+}
+
+.mini-number {
+  font-size: 24px;
+  margin: 8px 0 10px;
+}
+
+.mini-number small {
+  font-size: 11px;
+}
+
+.mini-foot {
+  font-size: 10.5px;
+}
+
+/* Top bar */
+
+.search {
+  height: 40px;
+  border-radius: 9px;
+  border-color: rgba(255, 239, 216, 0.1);
+  background: rgba(255, 245, 229, 0.035);
+}
+
+.search input {
+  font-size: 12.5px;
+}
+
+/* Home */
+
+.home-summary {
+  border-radius: 12px;
+  border-color: rgba(255, 239, 216, 0.1);
+  background: rgba(255, 245, 229, 0.028);
+  box-shadow: none;
+}
+
+.home-summary-head {
+  font-size: 12.5px;
+}
+
+.home-summary-sub {
+  font-size: 10.5px;
+}
+
+.home-summary-main strong {
+  font-size: 48px;
+}
+
+.home-summary-main span {
+  font-size: 12px;
+}
+
+.home-summary-grid {
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+}
+
+.home-summary-grid strong {
+  font-size: 18px;
+}
+
+.home-summary-grid span {
+  font-size: 10.5px;
+}
+
+.home-summary-foot {
+  font-size: 11px;
+}
+
+.home-section {
+  margin-top: 20px;
+}
+
+.home-section-title {
+  font-size: 14px;
+  gap: 8px;
+}
+
+.home-section-link {
+  font-size: 11.5px;
+}
+
+.home-game-row {
+  gap: 12px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+@media (max-width: 1400px) {
+  .home-game-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1150px) {
+  .home-game-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.home-game-cover {
+  border-radius: 7px;
+}
+
+.home-game-name {
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.home-game-meta {
+  margin-top: 3px;
+  font-size: 10.5px;
+}
+
+.home-game-play {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.home-recommend-badge {
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 9.5px;
+}
+
+/* Library */
+
+.library-game-kicker {
+  font-size: 10.5px;
+  letter-spacing: 2px;
+  margin-bottom: 9px;
+}
+
+.library-game-info h1 {
+  font-size: clamp(30px, 3vw, 38px);
+}
+
+.library-meta-row {
+  gap: 38px;
+  margin-top: 20px;
+}
+
+.library-meta-item {
+  gap: 6px;
+}
+
+.library-meta-item > span {
+  font-size: 10.5px;
+}
+
+.library-meta-item strong {
+  font-size: 13px;
+}
+
+.library-link {
+  font-size: 13px;
+}
+
+.library-launch {
+  width: 240px;
+  height: 48px;
+  border-radius: 7px;
+  font-size: 13.5px;
+}
+
+.library-more {
+  width: 48px;
+  height: 48px;
+  border-radius: 7px;
+}
+
+.library-total-pill {
+  height: 34px;
+  border-radius: 7px;
+  font-size: 10.5px;
+}
+
+.library-total-pill strong {
+  font-size: 13px;
+}
+
+.library-thumb-cover {
+  border-radius: 5px;
+}
+
+.library-thumb-empty {
+  font-size: 9.5px;
+}
+
+.library-thumb-name {
+  font-size: 10.5px;
+}
+
+.library-thumb-add {
+  border-radius: 5px;
+  font-size: 22px;
+}
+
+/* Download drawer */
+
+.download-drawer {
+  background: linear-gradient(160deg, rgba(26, 23, 19, 0.99), rgba(14, 13, 11, 0.995));
+}
+
+.dl-title {
+  font-size: 21px;
+}
+
+.dl-subtitle {
+  font-size: 11.5px;
+}
+
+.dl-add input,
+.dl-add-btn {
+  height: 38px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.dl-hint {
+  font-size: 11px;
+}
+
+.dl-settings label {
+  height: 34px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.dl-settings select {
+  font-size: 11px;
+}
+
+.dl-task {
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 245, 229, 0.035);
+  box-shadow: none;
+}
+
+.dl-task-name {
+  font-size: 13px;
+}
+
+.dl-status {
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 10.5px;
+}
+
+.dl-task-meta,
+.dl-task-error,
+.dl-task-options label,
+.dl-task-options select,
+.dl-install-btn,
+.dl-actions button,
+.dl-footer span,
+.dl-footer button {
+  font-size: 10.5px;
+}
+
+.dl-task-options select {
+  height: 28px;
+  border-radius: 6px;
+}
+
+.dl-install-btn,
+.dl-actions button,
+.dl-footer button {
+  height: 28px;
+  border-radius: 6px;
+}
+
+.dl-footer span {
+  font-size: 10.5px;
+}
+
+.toast {
+  font-size: 12px;
+}
