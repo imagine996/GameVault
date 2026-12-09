@@ -9,6 +9,7 @@ import {
 import { gameDataSource, sourceRating } from '../data/source'
 import { ResourcePanel } from './ResourcePanel'
 import { DiscussionPanel } from './DiscussionPanel'
+import { GameApproval } from './GameApproval'
 import type { AssetKind } from '../api/client'
 import {
   discoverRequirements,
@@ -251,6 +252,11 @@ export function DiscoverPage({
               <strong>{detailRating ?? '—'}</strong>
               <span>评分</span>
             </div>
+            <GameApproval
+              gameId={detail.id}
+              notify={notify}
+              onRequireAuth={onOpenAccount}
+            />
             <button className="discover-detail-get" onClick={() => setAssetPanel('resource')}>
               获取资源
             </button>

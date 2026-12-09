@@ -55,6 +55,15 @@ export interface MyResource {
   reviewed_at: string | null
 }
 
+export interface GameReviewSummary {
+  positive: number
+  negative: number
+  total: number
+  percent: number
+  label: string
+  myVote: 'positive' | 'negative' | null
+}
+
 export type DiscussionCategory = 'guide' | 'tip' | 'question'
 
 export interface DiscussionPost {
@@ -208,6 +217,27 @@ export async function openResource(
 export async function myResources(token: string): Promise<MyResource[]> {
   const result = await request<{ resources: MyResource[] }>('/v1/me/resources', { token })
   return result.resources
+}
+
+export async function getGameReviews(
+  gameId: string,
+  token?: string | null,
+): Promise<GameReviewSummary> {
+  return request<GameReviewSummary>(
+    `/v1/games/${encodeURIComponent(gameId)}/reviews`,
+    { token },
+  )
+}
+
+export async function submitGameReview(
+  gameId: string,
+  positive: boolean,
+  token: string,
+): Promise<GameReviewSummary> {
+  return request<GameReviewSummary>(
+    `/v1/games/${encodeURIComponent(gameId)}/review`,
+    { method: 'POST', token, body: JSON.stringify({ positive }) },
+  )
 }
 
 export async function listDiscussions(gameId: string): Promise<DiscussionPost[]> {

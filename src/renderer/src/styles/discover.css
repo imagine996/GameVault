@@ -733,6 +733,75 @@
   font-size: 10.5px;
 }
 
+.game-approval {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 239, 216, 0.1);
+  background: rgba(255, 245, 229, 0.025);
+}
+
+.game-approval-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-approval-summary strong {
+  color: #c6d49b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.game-approval-summary span {
+  color: #9b8f7e;
+  font-size: 9.5px;
+}
+
+.game-approval-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.game-approval-actions button {
+  height: 27px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 239, 216, 0.12);
+  background: transparent;
+  color: #b9ad9b;
+  font-size: 10px;
+}
+
+.game-approval-actions button:hover:not(:disabled) {
+  border-color: rgba(222, 184, 112, 0.4);
+  color: #e8cf9f;
+}
+
+.game-approval-actions button.active.positive {
+  border-color: rgba(184, 196, 139, 0.45);
+  background: rgba(184, 196, 139, 0.1);
+  color: #c6d49b;
+}
+
+.game-approval-actions button.active.negative {
+  border-color: rgba(214, 102, 82, 0.4);
+  background: rgba(214, 102, 82, 0.08);
+  color: #e0a08f;
+}
+
+.game-approval-actions button:disabled {
+  opacity: 0.5;
+}
+
+.game-approval > small {
+  color: #756959;
+  font-size: 9px;
+}
+
 .discover-detail-add {
   display: flex;
   flex-direction: column;
