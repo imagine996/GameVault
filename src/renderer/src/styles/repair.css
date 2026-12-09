@@ -1,0 +1,184 @@
+.repair-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(540px, 100%);
+  max-height: 84vh;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 239, 216, 0.14);
+  background: #13100d;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+}
+
+.repair-body {
+  overflow-y: auto;
+  padding: 2px 22px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4030 transparent;
+}
+
+.repair-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 17px 0 7px;
+}
+
+.repair-section-head::before {
+  content: "";
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: #c7a66a;
+  opacity: 0.85;
+}
+
+.repair-section-head h3 {
+  margin: 0;
+  color: #b49b72;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+}
+
+.repair-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid rgba(255, 239, 216, 0.07);
+}
+
+.repair-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.repair-row strong {
+  color: #e8ddcb;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.repair-row span {
+  color: #807463;
+  font-size: 9.5px;
+}
+
+.repair-small-btn {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 239, 216, 0.14);
+  background: transparent;
+  color: #d8c7ad;
+  font-size: 10px;
+}
+
+.repair-small-btn:hover {
+  border-color: rgba(222, 184, 112, 0.4);
+  color: #f0d5a2;
+}
+
+.repair-note {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 5px;
+  background: rgba(184, 196, 139, 0.07);
+  color: #c6d49b;
+  font-size: 10px;
+}
+
+.repair-env-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.repair-env-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 239, 216, 0.06);
+}
+
+.repair-env-row:last-child {
+  border-bottom: 0;
+}
+
+.repair-env-row span {
+  color: #c0b4a3;
+  font-size: 11px;
+}
+
+.repair-env-row strong {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.repair-env-row strong.ok {
+  color: #c6d49b;
+}
+
+.repair-env-row strong.missing {
+  color: #e0a08f;
+}
+
+.repair-empty {
+  padding: 18px 0;
+  color: #8f8372;
+  font-size: 10.5px;
+}
+
+.repair-bundled {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.repair-bundled > span {
+  width: 100%;
+  color: #807463;
+  font-size: 9.5px;
+}
+
+.repair-bundled strong {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(199, 166, 106, 0.09);
+  color: #d8b77b;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.repair-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.repair-primary {
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(222, 184, 112, 0.5);
+  background: #c7a66a;
+  color: #211910;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.repair-primary:disabled {
+  opacity: 0.5;
+}
+
+.repair-actions > span {
+  color: #756959;
+  font-size: 9.5px;
+  line-height: 1.55;
+}

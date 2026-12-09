@@ -7,6 +7,7 @@ import { SettingsPage } from './components/SettingsPage'
 import { DownloadsPage } from './components/DownloadsPage'
 import { LibraryPage } from './components/LibraryPage'
 import { SearchPage } from './components/SearchPage'
+import { RepairDialog } from './components/RepairDialog'
 import { Toast } from './components/Toast'
 import { games, type Game } from './data/games'
 import { discoverCover, discoverGames } from './data/discover'
@@ -74,6 +75,7 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [discoverInitialId, setDiscoverInitialId] = useState<string | undefined>()
   const [openAccountRequest, setOpenAccountRequest] = useState(0)
+  const [repairTarget, setRepairTarget] = useState<Game | null>(null)
   const [heroGame, setHeroGame] = useState<(typeof games)[number] | null>(games[0])
   const [libraryGames, setLibraryGames] = useState<Game[]>([])
   const [librarySelectedId, setLibrarySelectedId] = useState('')
@@ -374,13 +376,8 @@ export default function App() {
     setPage('游戏库')
   }
 
-  const repairGame = async (game: Game) => {
-    try {
-      const result = await window.api.library.repair(game.id)
-      notify(result.message)
-    } catch (error) {
-      notify(error instanceof Error ? error.message : String(error))
-    }
+  const repairGame = (game: Game) => {
+    setRepairTarget(game)
   }
 
   const uninstallGame = async (game: Game) => {
@@ -564,6 +561,13 @@ export default function App() {
       </div>
 
       <Toast message={toast} />
+      {repairTarget && (
+        <RepairDialog
+          game={repairTarget}
+          onClose={() => setRepairTarget(null)}
+          notify={notify}
+        />
+      )}
     </>
   )
 }

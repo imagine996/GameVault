@@ -3,6 +3,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { spawn, type ChildProcess } from 'node:child_process'
+import {
+  checkEnvironment,
+  installMissingEnvironment,
+  type EnvironmentInstallResult,
+  type EnvironmentReport,
+} from './environment'
 
 export interface LibraryGame {
   id: string
@@ -120,6 +126,18 @@ export class GameLibrary extends EventEmitter {
       ok: true,
       message: '启动程序和安装目录正常，未发现可修复的启动文件问题',
     }
+  }
+
+  environment(id: string): EnvironmentReport {
+    const game = this.games.find((item) => item.gameId === id)
+    if (!game) throw new Error('游戏记录不存在')
+    return checkEnvironment(game.installDir)
+  }
+
+  async installEnvironment(id: string): Promise<EnvironmentInstallResult> {
+    const game = this.games.find((item) => item.gameId === id)
+    if (!game) throw new Error('游戏记录不存在')
+    return installMissingEnvironment(checkEnvironment(game.installDir))
   }
 
   async uninstall(id: string): Promise<{ removed: boolean; message: string }> {

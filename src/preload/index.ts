@@ -16,6 +16,9 @@ const api = {
     add: () => ipcRenderer.invoke('library:add'),
     launch: (id: string) => ipcRenderer.invoke('library:launch', id),
     repair: (id: string) => ipcRenderer.invoke('library:repair', id),
+    environment: (id: string) => ipcRenderer.invoke('library:environment', id),
+    installEnvironment: (id: string) =>
+      ipcRenderer.invoke('library:install-environment', id),
     uninstall: (id: string) => ipcRenderer.invoke('library:uninstall', id),
     importLocal: () => ipcRenderer.invoke('library:import-local'),
     onUpdate: (callback: (games: unknown[]) => void) => {

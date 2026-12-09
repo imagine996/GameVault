@@ -1,5 +1,12 @@
 import type { DownloadSnapshot } from './types'
 
+export interface LibraryEnvironmentReport {
+  vcRedistX64: boolean
+  vcRedistX86: boolean
+  directX: boolean
+  bundled: Array<{ name: string; path: string }>
+}
+
 export interface LibraryGamePayload {
   id: string
   gameId: string
@@ -39,6 +46,8 @@ export interface GameVaultApi {
     add: () => Promise<LibraryGamePayload | null>
     launch: (id: string) => Promise<void>
     repair: (id: string) => Promise<{ ok: boolean; message: string }>
+    environment: (id: string) => Promise<LibraryEnvironmentReport>
+    installEnvironment: (id: string) => Promise<{ ok: boolean; message: string }>
     uninstall: (id: string) => Promise<{ removed: boolean; message: string }>
     importLocal: () => Promise<{
       canceled: boolean

@@ -415,6 +415,14 @@ function registerIpc(): void {
     if (!library) throw new Error('游戏库未初始化')
     return library.repair(id)
   })
+  ipcMain.handle('library:environment', async (_event, id: string) => {
+    if (!library) throw new Error('游戏库未初始化')
+    return library.environment(id)
+  })
+  ipcMain.handle('library:install-environment', async (_event, id: string) => {
+    if (!library) throw new Error('游戏库未初始化')
+    return library.installEnvironment(id)
+  })
   ipcMain.handle('library:uninstall', async (_event, id: string) => {
     if (!library) throw new Error('游戏库未初始化')
     return library.uninstall(id)
