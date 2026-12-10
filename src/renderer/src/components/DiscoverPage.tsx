@@ -7,6 +7,11 @@ import {
   type DiscoverGame,
 } from '../data/discover'
 import { sourceRating } from '../data/source'
+import {
+  fetchDailyGames,
+  listCatalogGames,
+  type CatalogGame,
+} from '../api/catalog'
 import { ResourcePanel } from './ResourcePanel'
 import { DiscussionPanel } from './DiscussionPanel'
 import { GameApproval } from './GameApproval'
@@ -50,6 +55,27 @@ const fullDate = (date: string) => {
   return `${y} 年 ${Number(m)} 月 ${Number(d)} 日`
 }
 
+function fromCatalog(game: CatalogGame): DiscoverGame {
+  return {
+    id: game.id,
+    name: game.name,
+    coverId: '',
+    genres: game.genres,
+    releaseDate: game.releaseDate,
+    summary: game.summary,
+    platforms: game.platforms,
+    coverUrl: game.coverUrl ?? undefined,
+    heroUrl: game.heroUrl ?? undefined,
+    rating: game.rating,
+  }
+}
+
+const ratingFor = (game: DiscoverGame) => game.rating ?? sourceRating(game.id)
+const coverFor = (game: DiscoverGame) =>
+  game.coverUrl || discoverCover(game.coverId)
+const heroFor = (game: DiscoverGame) =>
+  game.heroUrl || discoverHero(game.heroId ?? game.coverId)
+
 export function DiscoverPage({
   query,
   notify,
@@ -68,11 +94,19 @@ export function DiscoverPage({
   const [assetPanel, setAssetPanel] = useState<AssetKind | null>(null)
   const [discussionOpen, setDiscussionOpen] = useState(false)
   const [wishlist, setWishlist] = useState<Set<string>>(new Set())
+  const [remoteGames, setRemoteGames] = useState<DiscoverGame[] | null>(null)
+  const [remoteTotal, setRemoteTotal] = useState(0)
+  const [remotePage, setRemotePage] = useState(1)
+  const [remoteHasMore, setRemoteHasMore] = useState(false)
+  const [dailyGames, setDailyGames] = useState<DiscoverGame[] | null>(null)
 
-  const featured = useMemo(() => pickDailyFeatured(dayKey), [dayKey])
+  const featured = useMemo(
+    () => dailyGames?.length ? dailyGames : pickDailyFeatured(dayKey),
+    [dailyGames, dayKey],
+  )
   const hero = featured.length ? featured[heroIndex % featured.length] : undefined
 
-  const games = useMemo(() => {
+  const localGames = useMemo(() => {
     const keyword = query.trim().toLowerCase()
     const list = discoverGames.filter((game) => {
       const matchesGenre = genre === '全部' || game.genres.includes(genre)
@@ -91,6 +125,55 @@ export function DiscoverPage({
       return (sourceRating(b.id) ?? 0) - (sourceRating(a.id) ?? 0)
     })
   }, [genre, query, sort, yearFilter])
+
+  const games = remoteGames ?? localGames
+
+  useEffect(() => {
+    let active = true
+    fetchDailyGames()
+      .then((list) => {
+        if (active) setDailyGames(list.map(fromCatalog))
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    const timer = window.setTimeout(() => {
+      listCatalogGames({
+        page: 1,
+        limit: 60,
+        q: query.trim(),
+        genre,
+        year: yearFilter,
+        sort,
+      })
+        .then((data) => {
+          if (!active) return
+          setRemoteGames(data.games.map(fromCatalog))
+          setRemoteTotal(data.total)
+          setRemotePage(1)
+          setRemoteHasMore(data.hasMore)
+          if (initialGameId && !detail) {
+            const match = data.games.find((game) => game.id === initialGameId)
+            if (match) setDetail(fromCatalog(match))
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setRemoteGames(null)
+            setRemoteTotal(0)
+          }
+        })
+    }, 250)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [genre, initialGameId, query, sort, yearFilter])
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -134,6 +217,29 @@ export function DiscoverPage({
     })
   }
 
+  const loadMoreGames = async () => {
+    if (!remoteGames || !remoteHasMore) return
+    const nextPage = remotePage + 1
+    try {
+      const data = await listCatalogGames({
+        page: nextPage,
+        limit: 60,
+        q: query.trim(),
+        genre,
+        year: yearFilter,
+        sort,
+      })
+      setRemoteGames((current) => [
+        ...(current ?? []),
+        ...data.games.map(fromCatalog),
+      ])
+      setRemotePage(nextPage)
+      setRemoteHasMore(data.hasMore)
+    } catch {
+      notify('更多游戏加载失败')
+    }
+  }
+
   const switchHero = (direction: number) => {
     if (featured.length === 0) return
     setHeroIndex((current) => (current + direction + featured.length) % featured.length)
@@ -154,7 +260,7 @@ export function DiscoverPage({
   }
 
   if (detail) {
-    const detailRating = sourceRating(detail.id)
+    const detailRating = ratingFor(detail)
     const requirements = discoverRequirements[detail.id]
     return (
       <div className="discover-page discover-detail-page">
@@ -165,7 +271,7 @@ export function DiscoverPage({
         <section className="discover-detail-hero">
           <img
             className="discover-detail-image"
-            src={discoverHero(detail.heroId ?? detail.coverId)}
+            src={heroFor(detail)}
             alt=""
             draggable={false}
           />
@@ -265,7 +371,7 @@ export function DiscoverPage({
           <aside className="discover-detail-side">
             <div className="discover-detail-cover">
               <img
-                src={discoverCover(detail.coverId)}
+                src={coverFor(detail)}
                 alt={detail.name}
                 onError={(event) => {
                   event.currentTarget.style.display = 'none'
@@ -351,7 +457,7 @@ export function DiscoverPage({
         <section className="discover-hero">
           <img
             className="discover-hero-image"
-            src={discoverHero(hero.heroId ?? hero.coverId)}
+            src={heroFor(hero)}
             alt=""
             draggable={false}
           />
@@ -366,7 +472,7 @@ export function DiscoverPage({
             </div>
             <p>{hero.summary}</p>
             <div className="discover-hero-meta">
-              <strong>{sourceRating(hero.id) ?? '—'}</strong>
+              <strong>{ratingFor(hero) ?? '—'}</strong>
               <span>评分</span>
               <i />
               <span>发行时间</span>
@@ -432,7 +538,7 @@ export function DiscoverPage({
               </option>
             ))}
           </select>
-          <span>{games.length} 款游戏</span>
+          <span>{remoteTotal || games.length} 款游戏</span>
           <select
             className="discover-sort"
             value={sort}
@@ -458,14 +564,14 @@ export function DiscoverPage({
               <div className="discover-cover">
                 <span className="discover-cover-fallback">{game.name.slice(0, 1)}</span>
                 <img
-                  src={discoverCover(game.coverId)}
+                  src={coverFor(game)}
                   alt={game.name}
                   loading="lazy"
                   onError={(event) => {
                     event.currentTarget.style.display = 'none'
                   }}
                 />
-                <span className="discover-rating">{sourceRating(game.id) ?? '—'}</span>
+                <span className="discover-rating">{ratingFor(game) ?? '—'}</span>
                 <button
                   className={`discover-wish ${wishlist.has(game.id) ? 'active' : ''}`}
                   aria-label={wishlist.has(game.id) ? '取消收藏' : '收藏'}
@@ -489,6 +595,14 @@ export function DiscoverPage({
         <div className="discover-empty">
           <span>没有找到符合条件的游戏</span>
           <button onClick={() => { setGenre('全部'); onOpenLibrary() }}>去游戏库看看</button>
+        </div>
+      )}
+
+      {remoteHasMore && (
+        <div className="discover-load-more">
+          <button onClick={() => void loadMoreGames()}>
+            加载更多 · 已显示 {games.length} / {remoteTotal}
+          </button>
         </div>
       )}
 

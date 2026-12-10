@@ -10,6 +10,9 @@ export interface DiscoverGame {
   releaseDate: string
   summary: string
   platforms: string[]
+  coverUrl?: string
+  heroUrl?: string
+  rating?: number | null
 }
 
 const baseGames: DiscoverGame[] = [

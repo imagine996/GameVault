@@ -1113,6 +1113,27 @@
   }
 }
 
+.discover-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 4px;
+}
+
+.discover-load-more button {
+  height: 32px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 239, 216, 0.16);
+  border-radius: 6px;
+  background: #17130e;
+  color: #cdbb9f;
+  font-size: 10px;
+}
+
+.discover-load-more button:hover {
+  border-color: rgba(222, 184, 112, 0.45);
+  color: #f0d8ae;
+}
+
 @media (max-width: 760px) {
   .discover-header {
     align-items: flex-start;
