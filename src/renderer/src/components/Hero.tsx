@@ -1,6 +1,6 @@
 import heroArt from '../assets/01-hero.jpg'
 import type { Game } from '../data/games'
-import { gameDataSource, sourceRating } from '../data/source'
+import { sourceRating } from '../data/source'
 
 interface HeroProps {
   game: Game | null
@@ -26,7 +26,7 @@ export function Hero({ game, onPlay, onMore, kicker: kickerProp }: HeroProps) {
         <p className="hero-sub">{sub}</p>
         <div className="hero-meta">
           <span className="hero-rating">
-            ★ {rating ?? '—'} <small>{gameDataSource.ratingLabel}</small>
+            ★ {rating ?? '—'} <small>评分</small>
           </span>
           {tags.slice(0, 3).map((tag) => (
             <span key={tag}>{tag}</span>

@@ -9,7 +9,7 @@ const igdbRatings: Record<string, number> = {
   'cyberpunk-2077': 84,
   'black-myth-wukong': 89,
   'red-dead-redemption-2': 93,
-  'the-witcher-3': 93,
+  'the-witcher-3': 94,
   'horizon-forbidden-west': 85,
   'god-of-war-ragnarok': 91,
   starfield: 83,
@@ -41,7 +41,7 @@ const igdbRatings: Record<string, number> = {
   'halo-infinite': 80,
   deathloop: 81,
   'psychonauts-2': 87,
-  'ratchet-clank-rift-apart': 88,
+  'ratchet-clank-rift-apart': 86,
   'metroid-dread': 85,
   returnal: 83,
   'hitman-3': 84,
@@ -52,7 +52,7 @@ const igdbRatings: Record<string, number> = {
   'xenoblade-chronicles-3': 85,
   'a-plague-tale-requiem': 84,
   'the-legend-of-zelda-tears-of-the-kingdom': 93,
-  'marvel-s-spider-man-2': 90,
+  'marvel-s-spider-man-2': 84,
   'lies-of-p': 84,
   'hi-fi-rush': 85,
   'dave-the-diver': 81,
@@ -71,7 +71,7 @@ const igdbRatings: Record<string, number> = {
   'ghost-of-yotei': 85,
   'grand-theft-auto-vi': 94,
   fable: 84,
-  'crimson-desert': 80,
+  'crimson-desert': 87,
 }
 
 export const gameDataSource = {
