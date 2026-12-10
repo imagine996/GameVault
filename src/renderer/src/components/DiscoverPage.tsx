@@ -8,6 +8,7 @@ import {
 } from '../data/discover'
 import { sourceRating } from '../data/source'
 import {
+  fetchCatalogGame,
   fetchDailyGames,
   listCatalogGames,
   type CatalogGame,
@@ -39,7 +40,7 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
 ]
 
 const FEATURED_COUNT = 3
-const USE_CLOUD_CATALOG = false
+const USE_CLOUD_CATALOG = true
 
 function pickDailyFeatured(dayKey: string): DiscoverGame[] {
   if (discoverGames.length === 0) return []
@@ -188,6 +189,24 @@ export function DiscoverPage({
   useEffect(() => {
     setHeroIndex(0)
   }, [dayKey])
+
+  useEffect(() => {
+    if (!initialGameId) return
+    const local = discoverGames.find((game) => game.id === initialGameId)
+    if (local) {
+      setDetail(local)
+      return
+    }
+    let active = true
+    fetchCatalogGame(initialGameId)
+      .then((game) => {
+        if (active) setDetail(fromCatalog(game))
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [initialGameId])
 
   useEffect(() => {
     if (featured.length <= 1) return

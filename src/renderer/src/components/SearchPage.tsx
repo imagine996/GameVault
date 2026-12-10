@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
-import { discoverCover, discoverGames } from '../data/discover'
+import { useEffect, useMemo, useState } from 'react'
+import { discoverCover, discoverGames, type DiscoverGame } from '../data/discover'
 import { sourceRating } from '../data/source'
+import { listCatalogGames, type CatalogGame } from '../api/catalog'
 import type { Game } from '../data/games'
 
 interface SearchPageProps {
@@ -12,6 +13,24 @@ interface SearchPageProps {
 
 const normalize = (value: string) => value.trim().toLowerCase()
 
+function fromCatalog(game: CatalogGame): DiscoverGame {
+  return {
+    id: game.id,
+    name: game.name,
+    coverId: '',
+    genres: game.genres,
+    releaseDate: game.releaseDate,
+    summary: game.summary,
+    platforms: game.platforms,
+    coverUrl: game.coverUrl ?? undefined,
+    heroUrl: game.heroUrl ?? undefined,
+    rating: game.rating,
+  }
+}
+
+const coverFor = (game: DiscoverGame) => game.coverUrl || discoverCover(game.coverId)
+const ratingFor = (game: DiscoverGame) => game.rating ?? sourceRating(game.id)
+
 export function SearchPage({
   query,
   libraryGames,
@@ -19,6 +38,28 @@ export function SearchPage({
   onOpenGame,
 }: SearchPageProps) {
   const needle = normalize(query)
+  const [remoteGames, setRemoteGames] = useState<DiscoverGame[] | null>(null)
+
+  useEffect(() => {
+    if (!needle) {
+      setRemoteGames(null)
+      return
+    }
+    let active = true
+    const timer = window.setTimeout(() => {
+      listCatalogGames({ q: query.trim(), limit: 60 })
+        .then((data) => {
+          if (active) setRemoteGames(data.games.map(fromCatalog))
+        })
+        .catch(() => {
+          if (active) setRemoteGames(null)
+        })
+    }, 250)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [needle, query])
 
   const libraryMatches = useMemo(() => {
     if (!needle) return []
@@ -33,13 +74,14 @@ export function SearchPage({
 
   const discoverMatches = useMemo(() => {
     if (!needle) return []
+    if (remoteGames) return remoteGames
     return discoverGames.filter((game) =>
       [game.name, game.summary, ...game.genres, ...game.platforms]
         .join(' ')
         .toLowerCase()
         .includes(needle),
     )
-  }, [needle])
+  }, [needle, remoteGames])
 
   const total = libraryMatches.length + discoverMatches.length
 
@@ -124,14 +166,14 @@ export function SearchPage({
                     >
                       <div className="search-discover-cover">
                         <img
-                          src={discoverCover(game.coverId)}
+                          src={coverFor(game)}
                           alt={game.name}
                           onError={(event) => {
                             event.currentTarget.style.display = 'none'
                           }}
                         />
                         <span>{game.name.slice(0, 1)}</span>
-                        <b>{sourceRating(game.id) ?? '—'}</b>
+                        <b>{ratingFor(game) ?? '—'}</b>
                       </div>
                       <strong>{game.name}</strong>
                       <span>
