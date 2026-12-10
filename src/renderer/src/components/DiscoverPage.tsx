@@ -39,6 +39,7 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
 ]
 
 const FEATURED_COUNT = 3
+const USE_CLOUD_CATALOG = false
 
 function pickDailyFeatured(dayKey: string): DiscoverGame[] {
   if (discoverGames.length === 0) return []
@@ -101,7 +102,7 @@ export function DiscoverPage({
   const [dailyGames, setDailyGames] = useState<DiscoverGame[] | null>(null)
 
   const featured = useMemo(
-    () => dailyGames?.length ? dailyGames : pickDailyFeatured(dayKey),
+    () => (USE_CLOUD_CATALOG && dailyGames?.length ? dailyGames : pickDailyFeatured(dayKey)),
     [dailyGames, dayKey],
   )
   const hero = featured.length ? featured[heroIndex % featured.length] : undefined
@@ -126,9 +127,10 @@ export function DiscoverPage({
     })
   }, [genre, query, sort, yearFilter])
 
-  const games = remoteGames ?? localGames
+  const games = USE_CLOUD_CATALOG ? remoteGames ?? localGames : localGames
 
   useEffect(() => {
+    if (!USE_CLOUD_CATALOG) return
     let active = true
     fetchDailyGames()
       .then((list) => {
@@ -141,6 +143,7 @@ export function DiscoverPage({
   }, [])
 
   useEffect(() => {
+    if (!USE_CLOUD_CATALOG) return
     let active = true
     const timer = window.setTimeout(() => {
       listCatalogGames({
