@@ -6,7 +6,7 @@ import {
   discoverHero,
   type DiscoverGame,
 } from '../data/discover'
-import { gameDataSource, sourceRating } from '../data/source'
+import { sourceRating } from '../data/source'
 import { ResourcePanel } from './ResourcePanel'
 import { DiscussionPanel } from './DiscussionPanel'
 import { GameApproval } from './GameApproval'
@@ -33,7 +33,16 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
   { key: 'rating', label: '评分最高' },
 ]
 
-const FEATURED_IDS = ['elden-ring', 'cyberpunk-2077', 'black-myth-wukong']
+const FEATURED_COUNT = 3
+
+function pickDailyFeatured(dayKey: string): DiscoverGame[] {
+  if (discoverGames.length === 0) return []
+  const dayNumber = Math.floor(new Date(`${dayKey} 00:00:00`).getTime() / 86_400_000)
+  const start = Math.abs(dayNumber * FEATURED_COUNT) % discoverGames.length
+  return Array.from({ length: Math.min(FEATURED_COUNT, discoverGames.length) }, (_, index) =>
+    discoverGames[(start + index) % discoverGames.length],
+  )
+}
 
 const year = (date: string) => date.slice(0, 4)
 const fullDate = (date: string) => {
@@ -52,6 +61,7 @@ export function DiscoverPage({
   const [yearFilter, setYearFilter] = useState('全部')
   const [sort, setSort] = useState<SortKey>('popular')
   const [heroIndex, setHeroIndex] = useState(0)
+  const [dayKey, setDayKey] = useState(() => new Date().toLocaleDateString('sv-SE'))
   const [detail, setDetail] = useState<DiscoverGame | null>(() =>
     initialGameId ? discoverGames.find((game) => game.id === initialGameId) ?? null : null,
   )
@@ -59,13 +69,8 @@ export function DiscoverPage({
   const [discussionOpen, setDiscussionOpen] = useState(false)
   const [wishlist, setWishlist] = useState<Set<string>>(new Set())
 
-  const featured = useMemo(
-    () => FEATURED_IDS.map((id) => discoverGames.find((game) => game.id === id)).filter(
-      (game): game is DiscoverGame => Boolean(game),
-    ),
-    [],
-  )
-  const hero = featured[heroIndex % featured.length]
+  const featured = useMemo(() => pickDailyFeatured(dayKey), [dayKey])
+  const hero = featured.length ? featured[heroIndex % featured.length] : undefined
 
   const games = useMemo(() => {
     const keyword = query.trim().toLowerCase()
@@ -86,6 +91,25 @@ export function DiscoverPage({
       return (sourceRating(b.id) ?? 0) - (sourceRating(a.id) ?? 0)
     })
   }, [genre, query, sort, yearFilter])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setDayKey(new Date().toLocaleDateString('sv-SE'))
+    }, 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    setHeroIndex(0)
+  }, [dayKey])
+
+  useEffect(() => {
+    if (featured.length <= 1) return
+    const timer = window.setInterval(() => {
+      setHeroIndex((current) => (current + 1) % featured.length)
+    }, 9_000)
+    return () => window.clearInterval(timer)
+  }, [featured.length])
 
   useEffect(() => {
     if (!detail) return
@@ -111,6 +135,7 @@ export function DiscoverPage({
   }
 
   const switchHero = (direction: number) => {
+    if (featured.length === 0) return
     setHeroIndex((current) => (current + direction + featured.length) % featured.length)
   }
 
@@ -318,9 +343,8 @@ export function DiscoverPage({
       <header className="discover-header">
         <div>
           <h1>发现游戏</h1>
-          <p>从 IGDB 精选的游戏里，找到下一款想玩的。</p>
+          <p>每天为你精选几款值得一玩的游戏。</p>
         </div>
-        <span className="discover-source">数据来源：IGDB</span>
       </header>
 
       {hero && (
@@ -343,7 +367,7 @@ export function DiscoverPage({
             <p>{hero.summary}</p>
             <div className="discover-hero-meta">
               <strong>{sourceRating(hero.id) ?? '—'}</strong>
-              <span>{gameDataSource.ratingLabel} 评分</span>
+              <span>评分</span>
               <i />
               <span>发行时间</span>
               <span>{fullDate(hero.releaseDate)}</span>
