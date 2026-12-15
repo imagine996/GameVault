@@ -45,6 +45,7 @@ export interface ResourceItem {
 }
 
 export interface MyResource {
+  kind?: AssetKind
   id: string
   game_id: string
   game_name: string | null
@@ -98,7 +99,7 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(
+export async function request<T>(
   path: string,
   options: RequestInit & { token?: string | null } = {},
 ): Promise<T> {
@@ -314,4 +315,11 @@ export async function voteResource(
     token,
     body: JSON.stringify({ value }),
   })
+}
+
+export function listMods(gameId: string, token: string | undefined, query: URLSearchParams, signal: AbortSignal) {
+  return request<{resources: ResourceItem[]; hasMore?: boolean}>(
+    '/v1/games/' + encodeURIComponent(gameId) + '/resources?kind=mod&' + query,
+    { token, signal },
+  )
 }

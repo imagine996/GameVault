@@ -6,6 +6,7 @@ import { app } from 'electron'
 export type CloseBehavior = 'minimize-to-tray' | 'exit'
 
 export interface AppSettings {
+  minimizeOnPlay: boolean
   autoLaunch: boolean
   downloadNoSleep: boolean
   closeBehavior: CloseBehavior
@@ -13,6 +14,7 @@ export interface AppSettings {
 }
 
 const DEFAULTS: AppSettings = {
+  minimizeOnPlay: true,
   autoLaunch: false,
   downloadNoSleep: true,
   closeBehavior: 'minimize-to-tray',
@@ -73,6 +75,7 @@ export class AppSettingsStore extends EventEmitter {
 
   private sanitize(patch: Partial<AppSettings>): Partial<AppSettings> {
     const next: Partial<AppSettings> = {}
+    if (typeof patch.minimizeOnPlay === 'boolean') next.minimizeOnPlay = patch.minimizeOnPlay
     if (typeof patch.autoLaunch === 'boolean') next.autoLaunch = patch.autoLaunch
     if (typeof patch.downloadNoSleep === 'boolean') next.downloadNoSleep = patch.downloadNoSleep
     if (typeof patch.autoDeleteArchive === 'boolean') {

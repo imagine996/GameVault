@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { DownloadSettings, DownloadStatus, DownloadTask } from '../types'
 import { formatBytes } from './BottomRow'
+import { CloseIcon, DownloadIcon, FolderIcon, PauseIcon, PlayIcon, TrashIcon } from './Icons'
 
 interface DownloadDrawerProps {
   open: boolean
@@ -92,7 +93,7 @@ export function DownloadDrawer({
             <div className="dl-subtitle">开源 aria2 引擎 · HTTP / 磁力 / BT / thunder://</div>
           </div>
           <button className="dl-close" onClick={onClose} aria-label="关闭">
-            ×
+            <CloseIcon size={15} />
           </button>
         </header>
 
@@ -159,7 +160,9 @@ export function DownloadDrawer({
         <div className="dl-list">
           {tasks.length === 0 && !engineError && (
             <div className="dl-empty">
-              <div className="dl-empty-icon">⇩</div>
+              <div className="dl-empty-icon">
+                <DownloadIcon size={22} />
+              </div>
               <div>还没有下载任务</div>
               <span>粘贴一个磁力或 HTTP 链接开始下载</span>
             </div>
@@ -232,7 +235,8 @@ export function DownloadDrawer({
                 <div className="dl-actions">
                   {task.status === 'downloading' || task.status === 'queued' ? (
                     <button onClick={() => onPause(task.id)} title="暂停">
-                      Ⅱ 暂停
+                      <PauseIcon size={12} />
+                      <span>暂停</span>
                     </button>
                   ) : (
                     <button
@@ -240,14 +244,17 @@ export function DownloadDrawer({
                       title="继续"
                       disabled={task.status === 'completed'}
                     >
-                      ▶ 继续
+                      <PlayIcon size={12} filled />
+                      <span>继续</span>
                     </button>
                   )}
                   <button onClick={() => onReveal(task.id)} title="打开所在文件夹">
-                    ▤ 文件夹
+                    <FolderIcon size={12} />
+                    <span>文件夹</span>
                   </button>
                   <button className="danger" onClick={() => onRemove(task.id)} title="移除任务">
-                    × 移除
+                    <TrashIcon size={12} />
+                    <span>移除</span>
                   </button>
                 </div>
               </article>

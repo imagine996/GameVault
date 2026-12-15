@@ -1,6 +1,7 @@
 import heroArt from '../assets/01-hero.jpg'
 import type { Game } from '../data/games'
 import { sourceRating } from '../data/source'
+import { MoreIcon, PlayIcon, StarIcon } from './Icons'
 
 interface HeroProps {
   game: Game | null
@@ -25,8 +26,9 @@ export function Hero({ game, onPlay, onMore, kicker: kickerProp }: HeroProps) {
         <h1 className={`hero-title ${compact ? 'compact' : ''}`}>{title}</h1>
         <p className="hero-sub">{sub}</p>
         <div className="hero-meta">
-          <span className="hero-rating">
-            ★ {rating ?? '—'} <small>评分</small>
+          <span className="hero-rating ico-inline-tight">
+            <StarIcon size={11} filled />
+            {rating ?? '—'} <small>评分</small>
           </span>
           {tags.slice(0, 3).map((tag) => (
             <span key={tag}>{tag}</span>
@@ -35,10 +37,11 @@ export function Hero({ game, onPlay, onMore, kicker: kickerProp }: HeroProps) {
         </div>
         <div className="hero-actions">
           <button className="primary" id="heroPlay" onClick={onPlay}>
-            ▶&nbsp; {game && !game.installed ? '安装游戏' : '开始游戏'}
+            <PlayIcon size={14} filled />
+            <span>{game && !game.installed ? '安装游戏' : '开始游戏'}</span>
           </button>
-          <button className="round-btn" id="heroMore" onClick={onMore}>
-            ···
+          <button className="round-btn" id="heroMore" onClick={onMore} aria-label="更多操作">
+            <MoreIcon size={17} />
           </button>
         </div>
       </div>

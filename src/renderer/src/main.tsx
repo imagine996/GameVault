@@ -18,6 +18,9 @@ import './styles/search.css'
 import './styles/discussion.css'
 import './styles/repair.css'
 import './styles/update.css'
+import './styles/unified.css'
+import './styles/hub.css'
+import './styles/profile.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -1,0 +1,623 @@
+/* Unified visual language: Smoked Glass & Antique Brass */
+
+:root {
+  --gv-bg: #100f0d;
+  --gv-surface: rgba(25, 22, 18, 0.72);
+  --gv-surface-elevated: #15120e;
+  --gv-surface-subtle: rgba(255, 245, 229, 0.038);
+  --gv-surface-hover: rgba(255, 245, 229, 0.08);
+  --gv-border: rgba(255, 239, 216, 0.11);
+  --gv-border-strong: rgba(222, 184, 112, 0.45);
+  --gv-gold: #c7a66a;
+  --gv-gold-bright: #dfc087;
+  --gv-gold-soft: rgba(199, 166, 106, 0.14);
+  --gv-ink-dark: #1b140c;
+  --gv-text: #f3ede3;
+  --gv-text-secondary: #c2b5a2;
+  --gv-text-muted: #8f8372;
+  --gv-radius-xs: 5px;
+  --gv-radius-sm: 8px;
+  --gv-radius-md: 12px;
+  --gv-radius-lg: 14px;
+}
+
+/* ---------- Icons ---------- */
+
+.gv-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.ico-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ico-inline-tight {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---------- Sidebar ---------- */
+
+.brand {
+  gap: 11px;
+  padding: 0 8px;
+  margin-bottom: 24px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 239, 216, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--gv-text);
+}
+
+.nav {
+  gap: 5px;
+}
+
+.nav button {
+  position: relative;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: var(--gv-radius-sm);
+  gap: 12px;
+  font-size: 13.5px;
+  color: #9e9383;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+}
+
+.nav button .ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: #8f8474;
+  opacity: 1;
+  transition: color 0.18s, transform 0.18s;
+}
+
+.nav button:hover {
+  background: rgba(255, 245, 229, 0.05);
+  color: #f2ebe0;
+}
+
+.nav button:hover .ico {
+  color: #e6d1aa;
+}
+
+.nav button.active {
+  color: #fff3dd;
+  background: linear-gradient(96deg, rgba(199, 166, 106, 0.18), rgba(199, 166, 106, 0.05));
+  box-shadow: inset 0 0 0 1px rgba(222, 184, 112, 0.24);
+}
+
+.nav button.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--gv-gold-bright);
+}
+
+.nav button.active .ico {
+  color: var(--gv-gold-bright);
+}
+
+.playtime-mini {
+  border-radius: var(--gv-radius-md);
+  border-color: var(--gv-border);
+  background: rgba(255, 245, 229, 0.032);
+  padding: 14px 15px;
+}
+
+.eyebrow,
+.mini-foot {
+  font-size: 11px;
+  color: #968a79;
+}
+
+/* ---------- Topbar ---------- */
+
+.topbar {
+  gap: 8px;
+  padding: 0 18px;
+}
+
+.search {
+  height: 38px;
+  padding: 0 13px;
+  gap: 9px;
+  border-radius: 9px;
+  border: 1px solid var(--gv-border);
+  background: rgba(255, 245, 229, 0.035);
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+
+.search:focus-within {
+  border-color: rgba(222, 184, 112, 0.48);
+  background: rgba(255, 245, 229, 0.055);
+  box-shadow: 0 0 0 3px rgba(199, 166, 106, 0.1);
+}
+
+.search-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #958978;
+  transition: color 0.18s;
+}
+
+.search:focus-within .search-ico {
+  color: var(--gv-gold-bright);
+}
+
+.search input {
+  font-size: 12.5px;
+  color: var(--gv-text);
+}
+
+.top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--gv-radius-sm);
+  background: transparent;
+  color: #bfb3a1;
+  transition: background 0.18s, color 0.18s;
+}
+
+.top-btn:hover {
+  background: var(--gv-surface-hover);
+  color: var(--gv-text);
+}
+
+.top-btn.active,
+.top-btn-bell.active,
+.download-btn.active {
+  background: var(--gv-gold-soft);
+  color: var(--gv-gold-bright);
+}
+
+.top-btn-bell svg {
+  width: 16px;
+  height: 16px;
+}
+
+.download-btn .badge {
+  top: 2px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 9px;
+  font-size: 9.5px;
+  line-height: 15px;
+}
+
+.top-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 239, 216, 0.12);
+  flex: 0 0 auto;
+  -webkit-app-region: no-drag;
+}
+
+.user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 2px;
+  border: 1px solid rgba(255, 239, 216, 0.18);
+  background: rgba(255, 245, 229, 0.05);
+  color: #d4c4ac;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+
+.user-avatar:hover {
+  border-color: var(--gv-border-strong);
+  background: rgba(199, 166, 106, 0.12);
+  color: #f0d5a2;
+}
+
+.user-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.user-avatar-letter {
+  font-size: 13.5px;
+}
+
+.user-status-dot {
+  width: 8px;
+  height: 8px;
+  right: -1px;
+  bottom: -1px;
+}
+
+/* ---------- Unified Buttons & Controls ---------- */
+
+.hero-actions .primary,
+.discover-primary,
+.discover-detail-get,
+.downloads-add-btn,
+.float-submit,
+.repair-primary,
+.settings-action,
+.update-primary,
+.resource-add-actions button,
+.discussion-compose-actions button,
+.discussion-reply-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: var(--gv-radius-sm);
+  border: 1px solid rgba(240, 213, 162, 0.42);
+  background: linear-gradient(135deg, #d7b679 0%, #b89052 100%);
+  color: var(--gv-ink-dark);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.28), 0 6px 18px rgba(0, 0, 0, 0.22);
+  transition: filter 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+
+.hero-actions .primary:hover:not(:disabled),
+.discover-primary:hover:not(:disabled),
+.discover-detail-get:hover:not(:disabled),
+.downloads-add-btn:hover:not(:disabled),
+.float-submit:hover:not(:disabled),
+.repair-primary:hover:not(:disabled),
+.settings-action:hover:not(:disabled),
+.update-primary:hover:not(:disabled),
+.resource-add-actions button:hover:not(:disabled),
+.discussion-compose-actions button:hover:not(:disabled),
+.discussion-reply-form button:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.34), 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.hero-actions .round-btn,
+.discover-secondary,
+.discover-detail-store,
+.discover-detail-local,
+.discover-detail-fav,
+.discover-detail-action,
+.downloads-dir-btn,
+.downloads-task-actions button,
+.dl-actions button,
+.repair-small-btn,
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--gv-radius-sm);
+  border: 1px solid rgba(255, 239, 216, 0.13);
+  background: rgba(255, 245, 229, 0.045);
+  color: #d2c3ad;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+
+.hero-actions .round-btn {
+  padding: 0;
+  width: 42px;
+  height: 42px;
+}
+
+.hero-actions .round-btn:hover:not(:disabled),
+.discover-secondary:hover:not(:disabled),
+.discover-detail-store:hover:not(:disabled),
+.discover-detail-local:hover:not(:disabled),
+.discover-detail-fav:hover:not(:disabled),
+.discover-detail-action:hover:not(:disabled),
+.downloads-dir-btn:hover:not(:disabled),
+.downloads-task-actions button:hover:not(:disabled),
+.dl-actions button:hover:not(:disabled),
+.repair-small-btn:hover:not(:disabled),
+.ghost-btn:hover:not(:disabled) {
+  border-color: var(--gv-border-strong);
+  background: rgba(199, 166, 106, 0.11);
+  color: #f2dcb4;
+}
+
+.discover-secondary.active,
+.discover-detail-fav.active {
+  border-color: rgba(222, 184, 112, 0.5);
+  background: rgba(199, 166, 106, 0.14);
+  color: #f2dcb4;
+}
+
+.dl-close,
+.float-close,
+.resource-close,
+.resource-auth-close,
+.account-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  background: rgba(255, 245, 229, 0.04);
+  color: #9e9180;
+  transition: background 0.18s, color 0.18s;
+}
+
+.dl-close:hover,
+.float-close:hover,
+.resource-close:hover,
+.resource-auth-close:hover,
+.account-modal-close:hover {
+  background: rgba(255, 245, 229, 0.11);
+  color: #f0d5a2;
+}
+
+/* ---------- Inputs & Selects ---------- */
+
+.downloads-add-row input,
+.dl-add input,
+.float-field input,
+.float-nickname input,
+.settings-input,
+.resource-add-form input,
+.discussion-compose input,
+.discussion-compose textarea,
+.discussion-reply-form input,
+.settings-select,
+.discover-sort,
+.downloads-settings select,
+.downloads-task-bottom select,
+.dl-settings select,
+.dl-task-options select {
+  border-radius: var(--gv-radius-sm);
+  border-color: rgba(255, 239, 216, 0.13);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.downloads-add-row input:focus,
+.dl-add input:focus,
+.float-field input:focus,
+.float-nickname input:focus,
+.settings-input:focus,
+.resource-add-form input:focus,
+.discussion-compose input:focus,
+.discussion-compose textarea:focus,
+.discussion-reply-form input:focus,
+.settings-select:focus,
+.discover-sort:focus,
+.downloads-settings select:focus,
+.downloads-task-bottom select:focus {
+  border-color: rgba(222, 184, 112, 0.55);
+  box-shadow: 0 0 0 2px rgba(199, 166, 106, 0.15);
+}
+
+/* ---------- Surface & Radius Consistency ---------- */
+
+.home-summary,
+.discover-hero,
+.discover-detail-hero,
+.settings-panel,
+.downloads-add-panel,
+.downloads-settings,
+.downloads-task,
+.downloads-empty,
+.account-modal,
+.float-panel,
+.resource-panel,
+.discussion-panel,
+.repair-dialog,
+.update-prompt {
+  border-radius: var(--gv-radius-md);
+  border-color: var(--gv-border);
+}
+
+.account-modal,
+.float-panel,
+.resource-panel,
+.discussion-panel,
+.repair-dialog,
+.update-prompt {
+  background: rgba(21, 18, 14, 0.98);
+  box-shadow: 0 26px 76px rgba(0, 0, 0, 0.56);
+}
+
+.home-game-cover,
+.discover-cover,
+.discover-detail-cover {
+  border-radius: var(--gv-radius-sm);
+}
+
+.discover-hero-controls > button,
+.discover-wish,
+.home-game-play,
+.game-card .play-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.discover-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 7px;
+  color: #b2a592;
+  font-size: 12.5px;
+  transition: background 0.18s, color 0.18s;
+}
+
+.discover-back:hover {
+  background: rgba(255, 245, 229, 0.05);
+  color: #f0d5a2;
+}
+
+.discover-detail-get,
+.discover-detail-store,
+.discover-detail-local,
+.discover-detail-fav {
+  height: 38px;
+  font-size: 12.5px;
+}
+
+.game-approval-actions button,
+.resource-votes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 7px;
+}
+
+.library-back,
+.library-launch,
+.library-more {
+  border-radius: var(--gv-radius-sm);
+}
+
+.library-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.library-launch span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-section-mark,
+.section-title .small-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.library-window-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gv-radius-sm);
+}
+
+.library-thumb-add {
+  border-radius: var(--gv-radius-sm);
+}
+
+.dl-empty-icon,
+.downloads-empty-icon,
+.search-mark,
+.search-empty-icon,
+.notification-empty-icon {
+  border-radius: var(--gv-radius-md);
+  border: 1px solid rgba(222, 184, 112, 0.22);
+  background: rgba(199, 166, 106, 0.08);
+  color: var(--gv-gold-bright);
+}
+
+/* ---------- Typography Legibility Pass ---------- */
+
+.home-summary-sub,
+.home-summary-grid span,
+.home-summary-foot,
+.home-section-link,
+.home-recommend-reason,
+.home-game-meta,
+.home-recommend-badge,
+.library-meta-item > span,
+.library-thumb-name,
+.library-total-pill,
+.library-add-text,
+.float-section-title,
+.float-submission-copy span,
+.float-submission-status,
+.float-history-item span,
+.dl-settings label,
+.dl-task-options label,
+.dl-task-options select {
+  font-size: 11px;
+}
+
+.home-game-name,
+.library-meta-item strong,
+.library-link,
+.dl-subtitle,
+.downloads-task-meta,
+.downloads-add-note {
+  font-size: 12px;
+}
+
+/* ---------- Unified Scrollbars ---------- */
+
+.workspace::-webkit-scrollbar,
+.dl-list::-webkit-scrollbar,
+.resource-list::-webkit-scrollbar,
+.discussion-list::-webkit-scrollbar,
+.float-body::-webkit-scrollbar,
+.repair-body::-webkit-scrollbar,
+.library-page::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.workspace::-webkit-scrollbar-track,
+.dl-list::-webkit-scrollbar-track,
+.resource-list::-webkit-scrollbar-track,
+.discussion-list::-webkit-scrollbar-track,
+.float-body::-webkit-scrollbar-track,
+.repair-body::-webkit-scrollbar-track,
+.library-page::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.workspace::-webkit-scrollbar-thumb,
+.dl-list::-webkit-scrollbar-thumb,
+.resource-list::-webkit-scrollbar-thumb,
+.discussion-list::-webkit-scrollbar-thumb,
+.float-body::-webkit-scrollbar-thumb,
+.repair-body::-webkit-scrollbar-thumb,
+.library-page::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(199, 166, 106, 0.24);
+}
+
+.workspace::-webkit-scrollbar-thumb:hover,
+.dl-list::-webkit-scrollbar-thumb:hover,
+.resource-list::-webkit-scrollbar-thumb:hover,
+.discussion-list::-webkit-scrollbar-thumb:hover,
+.float-body::-webkit-scrollbar-thumb:hover,
+.repair-body::-webkit-scrollbar-thumb:hover,
+.library-page::-webkit-scrollbar-thumb:hover {
+  background: rgba(222, 184, 112, 0.42);
+}

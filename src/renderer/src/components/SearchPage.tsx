@@ -3,6 +3,7 @@ import { discoverCover, discoverGames, type DiscoverGame } from '../data/discove
 import { sourceRating } from '../data/source'
 import { listCatalogGames, type CatalogGame } from '../api/catalog'
 import type { Game } from '../data/games'
+import { SearchIcon } from './Icons'
 
 interface SearchPageProps {
   query: string
@@ -98,18 +99,24 @@ export function SearchPage({
                 : '输入游戏名、类型、标签或关键词，搜索游戏库和发现页。'}
             </p>
           </div>
-          <div className="search-mark">⌕</div>
+          <div className="search-mark">
+            <SearchIcon size={22} strokeWidth={1.6} />
+          </div>
         </header>
 
         {!query.trim() ? (
           <div className="search-empty">
-            <div className="search-empty-icon">⌕</div>
+            <div className="search-empty-icon">
+              <SearchIcon size={20} strokeWidth={1.6} />
+            </div>
             <strong>开始搜索</strong>
             <span>可以搜索游戏名、类型、标签或关键词。</span>
           </div>
         ) : total === 0 ? (
           <div className="search-empty">
-            <div className="search-empty-icon">⌕</div>
+            <div className="search-empty-icon">
+              <SearchIcon size={20} strokeWidth={1.6} />
+            </div>
             <strong>没有找到「{query.trim()}」</strong>
             <span>换一个关键词试试，或者到发现页浏览全部游戏。</span>
           </div>

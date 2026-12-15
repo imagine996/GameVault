@@ -1,3 +1,4 @@
+import { GameApproval } from './GameApproval'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   createDiscussion,
@@ -11,8 +12,10 @@ import {
   type DiscussionPost,
   type DiscussionReply,
 } from '../api/client'
+import { CloseIcon, PlusIcon } from './Icons'
 
 interface DiscussionPanelProps {
+  initialPost?: string
   gameId: string
   gameName: string
   notify: (message: string) => void
@@ -35,12 +38,15 @@ const formatDate = (value: string) => {
 }
 
 export function DiscussionPanel({
+  initialPost,
   gameId,
   gameName,
   notify,
   onClose,
   onRequireAuth,
 }: DiscussionPanelProps) {
+  const publishing=gameId==='gv-publications'
+  const labels=publishing?{guide:'新游介绍',tip:'游戏资讯',question:'玩家评测'}:gameId.startsWith('story-')?{guide:'补充',tip:'看法',question:'提问'}:CATEGORY_LABEL
   const [session, setSessionState] = useState<AuthSession | null>(() => getSession())
   const [posts, setPosts] = useState<DiscussionPost[]>([])
   const [loading, setLoading] = useState(true)
@@ -62,7 +68,9 @@ export function DiscussionPanel({
     setLoading(true)
     setError('')
     try {
-      setPosts(await listDiscussions(gameId))
+      const result=await listDiscussions(gameId)
+      setPosts(result)
+      if(initialPost && result.some(p=>p.id===initialPost))void openPost(initialPost)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason))
     } finally {
@@ -153,10 +161,11 @@ export function DiscussionPanel({
           <div>
             <div className="resource-kicker">GAME COMMUNITY</div>
             <h2>{gameName} · 讨论</h2>
-            <p>攻略、心得、疑问，和玩过这款游戏的人交流</p>
+            <p>{publishing?'发布游戏介绍、新闻或评测，展开帖子参与评论':gameId.startsWith('story-')?'聊聊这条消息，分享你的看法':gameId.startsWith('mod-')?'安装心得、问题与反馈':'攻略、心得、疑问，和玩过这款游戏的人交流'}</p>
+            {gameId.startsWith('story-') && <GameApproval gameId={gameId} notify={notify} onRequireAuth={onRequireAuth}/>}
           </div>
           <button className="resource-close" onClick={onClose} aria-label="关闭">
-            ×
+            <CloseIcon size={15} />
           </button>
         </header>
 
@@ -172,7 +181,7 @@ export function DiscussionPanel({
             </>
           )}
           <button
-            className="resource-add-toggle"
+            className="resource-add-toggle ico-inline-tight"
             onClick={() => {
               if (!session) {
                 onRequireAuth()
@@ -181,7 +190,8 @@ export function DiscussionPanel({
               setShowCompose((value) => !value)
             }}
           >
-            {showCompose ? '收起' : '+ 发布讨论'}
+            {!showCompose && <PlusIcon size={13} />}
+            <span>{showCompose ? '收起' : publishing?'发布投稿':'发布讨论'}</span>
           </button>
         </div>
 
@@ -195,21 +205,21 @@ export function DiscussionPanel({
                   className={category === key ? 'active' : ''}
                   onClick={() => setCategory(key)}
                 >
-                  {CATEGORY_LABEL[key]}
+                  {labels[key]}
                 </button>
               ))}
             </div>
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="标题：例如「开局加点建议」"
+              placeholder={publishing?"游戏名称与文章标题":"讨论标题"}
               maxLength={120}
               required
             />
             <textarea
               value={body}
               onChange={(event) => setBody(event.target.value)}
-              placeholder="写下你的攻略、心得或问题…"
+              placeholder="写下你的看法或问题…"
               maxLength={5000}
               required
             />
@@ -235,7 +245,7 @@ export function DiscussionPanel({
           ) : posts.length === 0 ? (
             <div className="resource-empty">
               <strong>还没有讨论</strong>
-              <span>发布第一篇攻略、心得或疑问吧。</span>
+              <span>发表第一条看法吧。</span>
             </div>
           ) : (
             posts.map((post) => (
@@ -244,7 +254,7 @@ export function DiscussionPanel({
                   <div>
                     <div className="discussion-post-meta">
                       <span className={`discussion-category ${post.category}`}>
-                        {CATEGORY_LABEL[post.category] ?? post.category}
+                        {labels[post.category] ?? post.category}
                       </span>
                       <span>{post.author}</span>
                       <span>{formatDate(post.created_at)}</span>

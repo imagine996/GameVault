@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Sidebar } from './components/Sidebar'
 import { Topbar } from './components/Topbar'
 import { HomePage } from './components/HomePage'
@@ -15,6 +15,9 @@ import { discoverCover, discoverGames } from './data/discover'
 import { sourceRating } from './data/source'
 import type { LibraryGamePayload } from './global'
 import type { DownloadSettings, DownloadSnapshot, DownloadTask } from './types'
+
+const PlayerProfile = lazy(()=>import('./components/PlayerProfile'))
+const PlayerHub = lazy(()=>import('./components/PlayerHub'))
 
 function formatSpeedLimit(bytesPerSecond: number): string {
   return `${Math.round(bytesPerSecond / 1024 / 1024)} MB/s`
@@ -44,15 +47,17 @@ function toLibraryGame(item: LibraryGamePayload): Game {
   return {
     id: item.id,
     gameId: item.gameId,
+    steam: item.source==='steam',
+    modLauncher: !!item.modLauncher,
     igdbSlug: legacySlugs[item.gameId],
     name: item.name,
     title: item.title || item.name,
     tags: item.tags.length ? item.tags : ['本地游戏'],
-    image: item.image || undefined,
+    image: item.image || games.find(g=>g.name===item.name)?.image,
     cover: `linear-gradient(150deg, #251b12, #6f4b2a)`,
     initial: item.name.slice(0, 1),
-    atmosphere: item.atmosphere || item.image || undefined,
-    meta: item.installed ? `◷ 最近游玩：${lastPlayed}` : '未安装',
+    atmosphere: item.atmosphere || games.find(g=>g.name===item.name)?.atmosphere || item.image || undefined,
+    meta: item.installed ? `最近游玩：${lastPlayed}` : '未安装',
     installed: item.installed,
     playtime: hours,
     lastPlayed,
@@ -173,7 +178,7 @@ export default function App() {
   }, [])
 
   const libraryTotalHours = useMemo(
-    () => Math.round(libraryGames.reduce((sum, game) => sum + game.playtime, 0) * 10) / 10,
+    () => Math.round(libraryGames.reduce((sum, game) => sum + (game.playtimeSeconds || 0), 0) / 360) / 10,
     [libraryGames],
   )
   const installedCount = libraryGames.filter((game) => game.installed).length
@@ -305,7 +310,7 @@ export default function App() {
   const launchLibraryGame = async (game: Game) => {
     try {
       await window.api.library.launch(game.id)
-      notify(`已启动 ${game.name}，开始记录本次游戏时长`)
+      notify(game.steam?'已交给 Steam 启动，时长以 Steam 为准':`已启动 ${game.name}，开始记录本次游戏时长`)
       const items = await window.api.library.list()
       setLibraryGames(items.map(toLibraryGame))
     } catch (error) {
@@ -391,7 +396,7 @@ export default function App() {
   }
 
   const uninstallGame = async (game: Game) => {
-    if (!window.confirm(`确定卸载《${game.name}》吗？\n\n如有卸载程序会启动它；没有则只从游戏库移除。`)) {
+    if (!window.confirm(game.steam?'只从 GameVault 移除，保留 Steam 安装文件？':`确定卸载《${game.name}》吗？\n\n如有卸载程序会启动它；没有则只从游戏库移除。`)) {
       return
     }
     try {
@@ -423,6 +428,13 @@ export default function App() {
   }
 
   const navigate = (next: string) => {
+    if (next === '导入 Steam') {
+      void window.api.library.steam().then(count=>{
+        if(count!==null){ setPage('游戏库');notify(count?'检测到 '+count+' 款 Steam 游戏':'未找到游戏，请选择 Steam 或 SteamLibrary 目录') }
+      }).catch(e=>notify(String(e)))
+      return
+    }
+    if (['个人中心','MOD 中心','我的分享','商店','社区','存档与时长'].includes(next)) {setPage(next);return}
     if (next === '发现') setDiscoverInitialId(undefined)
     if (
       next === '首页' ||
@@ -443,18 +455,16 @@ export default function App() {
         <Sidebar
           page={page}
           onNavigate={navigate}
-          totalHours={libraryGames.length ? libraryTotalHours : 0}
-          gameCount={libraryGames.length || games.length}
+          gameCount={installedCount}
         />
 
         <main className="main">
-          <Topbar
+          <Topbar navigate={navigate} tasks={tasks} profileActive={['个人中心','我的分享'].includes(page)}
             search={query}
             onSearch={handleSearch}
             onDownload={() => setPage('下载')}
             activeDownloads={activeDownloads}
             notify={notify}
-            libraryGames={libraryGames}
             downloadActive={page === '下载'}
             openAccountRequest={openAccountRequest}
           />
@@ -476,7 +486,18 @@ export default function App() {
                       : 'home-workspace'
             }`}
           >
-            {page === '首页' ? (
+            {['个人中心','MOD 中心','我的分享'].includes(page) ? (
+              <Suspense fallback={<div>正在打开…</div>}>
+                <PlayerProfile page={page} games={libraryGames} tasks={tasks} navigate={navigate} notify={notify}
+                  login={()=>setOpenAccountRequest(v=>v+1)} library={openLibraryGame} discover={openDiscoverGame}/>
+              </Suspense>
+            ) : ['商店','社区','存档与时长'].includes(page) ? (
+              <Suspense fallback={<div>正在打开…</div>}><PlayerHub page={page} games={libraryGames} navigate={navigate} notify={notify} login={()=>setOpenAccountRequest(v=>v+1)}/></Suspense>
+            ) : page === '首页' && !installedCount ? (
+              <div className="gv-welcome"><small>GAMEVAULT　 /　 开始使用</small><h1>把你的游戏放在一起</h1>
+              <p>从 Steam 导入本机已安装的游戏，或选择一款游戏的启动程序。</p>
+              <button onClick={()=>navigate('导入 Steam')}>导入 Steam 游戏</button> <button onClick={()=>void addGame()}>添加本地游戏</button> <button onClick={()=>navigate('商店')}>看看本周限免</button></div>
+            ) : page === '首页' ? (
               <HomePage
                 games={libraryGames.length ? libraryGames : games}
                 recommendations={recommendations}
@@ -510,7 +531,9 @@ export default function App() {
                 }
               />
             ) : page === '游戏库' ? (
-              <LibraryPage
+              <LibraryPage importSteam={()=>navigate('导入 Steam')}
+                notify={notify}
+                onOpenAccount={() => setOpenAccountRequest((value) => value + 1)}
                 games={libraryGames.filter((game) => game.installed)}
                 selectedId={librarySelectedId}
                 onSelect={(game) => {
@@ -529,7 +552,7 @@ export default function App() {
                 onUninstall={(game) => void uninstallGame(game)}
               />
             ) : page === '发现' ? (
-              <DiscoverPage
+              <DiscoverPage navigate={navigate}
                 query={query}
                 notify={notify}
                 onOpenLibrary={() => setPage('游戏库')}

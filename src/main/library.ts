@@ -1,3 +1,4 @@
+import { shell } from 'electron'
 import { EventEmitter } from 'node:events'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
@@ -28,7 +29,8 @@ export interface LibraryGame {
   lastLaunchedAt: number
   cloudSave: string
   modifier: string
-  source: 'legacy' | 'scan' | 'manual'
+  modLauncher?: string
+  source: 'legacy' | 'scan' | 'manual' | 'steam'
 }
 
 interface StoredLibrary {
@@ -151,6 +153,10 @@ export class GameLibrary extends EventEmitter {
     const game = this.games.find((item) => item.gameId === id)
     if (!game) throw new Error('游戏记录不存在')
 
+    if(game.source==='steam') {
+      this.markUninstalled(game)
+      return {removed:true,message:'已从 GameVault 移除，Steam 游戏文件已保留'}
+    }
     const uninstaller = this.findUninstaller(game.installDir)
     if (uninstaller) {
       const child = spawn(uninstaller, [], {
@@ -198,9 +204,37 @@ export class GameLibrary extends EventEmitter {
     this.emit('update', this.list())
   }
 
-  async launch(id: string): Promise<void> {
+  importSteam(items:{id:string;name:string;installDir:string}[]){
+    for(const {id,name,installDir} of items){
+      const appId=id.slice(6)
+      this.upsert({id,gameId:id,name,title:name,tags:['Steam'],description:'Steam 本地游戏',sub:'通过 Steam 启动',
+        cover:'',image:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+appId+'/header.jpg',
+        atmosphere:'',installed:true,executable:'',installDir,playtimeSeconds:0,lastLaunchedAt:0,
+        cloudSave:'查看 Steam',modifier:'未启用',source:'steam'})
+    }
+    this.save()
+    this.emit('update',this.list())
+  }
+
+  setModLauncher(id:string,path:string){
+    const game=this.games.find(item=>item.gameId===id)
+    if(!game || (path && (!existsSync(path)||extname(path).toLowerCase()!=='.exe')))throw Error('找不到启动项')
+    game.modLauncher=path
+    this.save()
+    this.emit('update',this.list())
+  }
+
+  async launch(id: string,mod=false): Promise<void> {
     const game = this.games.find((item) => item.gameId === id)
-    if (!game || !game.installed || !game.executable || !existsSync(game.executable)) {
+    if(!mod && game?.installed && game.source==='steam' && /^steam-\d+$/.test(id)){
+      await shell.openExternal('steam://rungameid/'+id.slice(6))
+      game.lastLaunchedAt=Date.now()
+      this.save()
+      this.emit('update',this.list())
+      return
+    }
+    const executable=mod?game?.modLauncher:game?.executable
+    if (!game || !game.installed || !executable || !existsSync(executable)) {
       throw new Error('游戏未安装或启动文件不存在')
     }
     if (this.running.has(id)) {
@@ -208,9 +242,9 @@ export class GameLibrary extends EventEmitter {
     }
 
     const startedAt = Date.now()
-    const child = spawn(game.executable, [], {
+    const child = spawn(executable, [], {
       // Many games resolve assets relative to the executable, not the install root.
-      cwd: dirname(game.executable),
+      cwd: dirname(executable),
       stdio: 'ignore',
       windowsHide: false,
       detached: true,
@@ -231,8 +265,9 @@ export class GameLibrary extends EventEmitter {
     })
     child.once('exit', () => {
       this.running.delete(id)
-      game.playtimeSeconds += Math.max(0, Math.round((Date.now() - startedAt) / 1000))
-      game.lastLaunchedAt = Date.now()
+      const record=this.games.find(g=>g.gameId===id) || game
+      record.playtimeSeconds += Math.max(0, Math.round((Date.now() - startedAt) / 1000))
+      record.lastLaunchedAt = Date.now()
       this.save()
       this.emit('update', this.list())
     })

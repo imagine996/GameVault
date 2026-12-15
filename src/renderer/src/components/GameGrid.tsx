@@ -1,4 +1,5 @@
 import type { Game } from '../data/games'
+import { ChevronRightIcon, LibraryIcon, PlayIcon } from './Icons'
 
 interface GameGridProps {
   games: Game[]
@@ -14,11 +15,14 @@ export function GameGrid({ games, selectedId, onSelect, onPlay, onShowAll, empty
     <section className="library">
       <div className="section-head">
         <div className="section-title">
-          <span className="small-icon">▦</span>
+          <span className="small-icon">
+            <LibraryIcon size={16} />
+          </span>
           <span>我的游戏库</span>
         </div>
-        <button className="see-all" onClick={onShowAll}>
-          全部游戏&nbsp; ›
+        <button className="see-all ico-inline-tight" onClick={onShowAll}>
+          <span>全部游戏</span>
+          <ChevronRightIcon size={13} />
         </button>
       </div>
 
@@ -47,7 +51,7 @@ export function GameGrid({ games, selectedId, onSelect, onPlay, onShowAll, empty
                 onPlay(game)
               }}
             >
-              ▶
+              <PlayIcon size={11} filled />
             </button>
             <div className="card-info">
               <div className="card-name">{game.name}</div>

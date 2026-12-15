@@ -1,5 +1,6 @@
 import { Hero } from './Hero'
 import type { Game } from '../data/games'
+import { ChevronRightIcon, ClockIcon, LibraryIcon, PlayIcon, SparkleIcon } from './Icons'
 
 interface HomePageProps {
   games: Game[]
@@ -51,7 +52,10 @@ export function HomePage({
 
         <aside className="home-summary">
           <div className="home-summary-head">
-            <span>◷&nbsp; 游戏时间摘要</span>
+            <span className="ico-inline">
+              <ClockIcon size={14} />
+              游戏时间摘要
+            </span>
             <span className="home-summary-sub">本机数据</span>
           </div>
           <div className="home-summary-main">
@@ -83,11 +87,14 @@ export function HomePage({
       <section className="home-section">
         <div className="home-section-head">
           <div className="home-section-title">
-            <span className="home-section-mark">▦</span>
+            <span className="home-section-mark">
+              <LibraryIcon size={15} />
+            </span>
             最近游玩
           </div>
-          <button className="home-section-link" onClick={onOpenLibrary}>
-            进入游戏库&nbsp; ›
+          <button className="home-section-link ico-inline-tight" onClick={onOpenLibrary}>
+            <span>进入游戏库</span>
+            <ChevronRightIcon size={13} />
           </button>
         </div>
 
@@ -109,12 +116,13 @@ export function HomePage({
                   )}
                   <button
                     className="home-game-play"
+                    aria-label={`启动 ${game.name}`}
                     onClick={(event) => {
                       event.stopPropagation()
                       onPlayGame(game)
                     }}
                   >
-                    ▶
+                    <PlayIcon size={12} filled />
                   </button>
                 </div>
                 <div className="home-game-name">{game.name}</div>
@@ -130,11 +138,14 @@ export function HomePage({
       <section className="home-section">
         <div className="home-section-head">
           <div className="home-section-title">
-            <span className="home-section-mark">✦</span>
+            <span className="home-section-mark">
+              <SparkleIcon size={15} />
+            </span>
             为你推荐
           </div>
-          <button className="home-section-link" onClick={onOpenDiscover}>
-            发现更多&nbsp; ›
+          <button className="home-section-link ico-inline-tight" onClick={onOpenDiscover}>
+            <span>发现更多</span>
+            <ChevronRightIcon size={13} />
           </button>
         </div>
 

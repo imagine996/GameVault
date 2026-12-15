@@ -13,6 +13,7 @@ import { basename, extname, join } from 'node:path'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { DownloadManager } from './download/manager'
+import { playerTools } from './playerTools'
 import { GameLibrary } from './library'
 import { AppSettingsStore, type AppSettings } from './settings'
 import { initUpdater, registerUpdaterIpc } from './updater'
@@ -412,6 +413,7 @@ function registerIpc(): void {
   ipcMain.handle('library:launch', async (_event, id: string) => {
     if (!library) throw new Error('游戏库未初始化')
     await library.launch(id)
+    if (settingsStore?.get().minimizeOnPlay) mainWindow?.minimize()
   })
   ipcMain.handle('library:repair', async (_event, id: string) => {
     if (!library) throw new Error('游戏库未初始化')
@@ -476,6 +478,7 @@ async function bootstrap(): Promise<void> {
   bootLog(`manager init done error=${manager.getSnapshot().engineError ?? 'none'}`)
 
   library = new GameLibrary(app.getPath('userData'))
+  playerTools(library,()=>{if(settingsStore?.get().minimizeOnPlay)mainWindow?.minimize()})
   library.on('update', (games) => {
     mainWindow?.webContents.send('library:update', games)
   })

@@ -71,6 +71,19 @@ export function SettingsPage({ notify }: SettingsPageProps) {
             </div>
             <div className="settings-row">
               <div className="settings-row-copy">
+                <strong>游戏启动后最小化</strong>
+                <span>减少界面渲染，保留下载任务和游戏时长记录</span>
+              </div>
+              <button className={settings.minimizeOnPlay ? 'setting-switch on' : 'setting-switch'}
+                role="switch" aria-label="游戏启动后最小化" aria-checked={settings.minimizeOnPlay}
+                disabled={saving !== null}
+                onClick={() => void update({ minimizeOnPlay: !settings.minimizeOnPlay }, 'minimizeOnPlay',
+                  settings.minimizeOnPlay ? '游戏启动后保留窗口' : '游戏启动后自动最小化')}>
+                <span />
+              </button>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
                 <strong>开机启动 GameVault</strong>
                 <span>登录 Windows 后自动打开客户端</span>
               </div>

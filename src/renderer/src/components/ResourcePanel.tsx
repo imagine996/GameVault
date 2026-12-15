@@ -10,6 +10,7 @@ import {
   type AuthSession,
   type ResourceItem,
 } from '../api/client'
+import { CloseIcon, PlusIcon, ThumbDownIcon, ThumbUpIcon } from './Icons'
 
 const ASSET_LABELS: Record<AssetKind, { title: string; get: string; add: string }> = {
   resource: { title: '共享资源', get: '获取资源', add: '分享资源' },
@@ -213,7 +214,7 @@ export function ResourcePanel({
             <p>{labels.title}</p>
           </div>
           <button className="float-close" onClick={onClose} aria-label="关闭">
-            ×
+            <CloseIcon size={15} />
           </button>
         </header>
 
@@ -222,8 +223,9 @@ export function ResourcePanel({
             <strong>{labels.title}</strong>
             <span>{resources.length} 条</span>
           </div>
-          <button className="resource-add-toggle" onClick={toggleAdd}>
-            {showAdd ? '收起' : `+ ${labels.add}`}
+          <button className="resource-add-toggle ico-inline-tight" onClick={toggleAdd}>
+            {!showAdd && <PlusIcon size={13} />}
+            <span>{showAdd ? '收起' : labels.add}</span>
           </button>
         </div>
 
@@ -330,6 +332,7 @@ export function ResourcePanel({
                       onClick={() => void handleVote(resource, 'useful')}
                       title={resource.opened ? '有用' : '获取后可评价'}
                     >
+                      <ThumbUpIcon size={12} />
                       <span>有用</span>
                       <strong>{resource.useful}</strong>
                     </button>
@@ -339,6 +342,7 @@ export function ResourcePanel({
                       onClick={() => void handleVote(resource, 'avoid')}
                       title={resource.opened ? '避坑' : '获取后可评价'}
                     >
+                      <ThumbDownIcon size={12} />
                       <span>避坑</span>
                       <strong>{resource.avoid}</strong>
                     </button>

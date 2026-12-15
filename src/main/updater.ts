@@ -46,6 +46,10 @@ export function initUpdater(getWindow: () => BrowserWindow | null): void {
     state = { status: 'dev', version: app.getVersion(), message: '开发版不检查更新' }
     return
   }
+  if (!existsSync(join(process.resourcesPath, 'app-update.yml'))) {
+    state = { status: 'idle', version: app.getVersion(), message: '解压版请前往 GitHub Releases 更新' }
+    return
+  }
   try {
     const { autoUpdater } = require('electron-updater') as { autoUpdater: Updater }
     updater = autoUpdater

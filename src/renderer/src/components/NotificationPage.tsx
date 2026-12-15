@@ -1,3 +1,5 @@
+import { BellIcon } from './Icons'
+
 export function NotificationPage() {
   return (
     <div className="settings-page">
@@ -14,10 +16,7 @@ export function NotificationPage() {
             </div>
             <div className="notification-empty">
               <div className="notification-empty-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 8.5a6 6 0 0 0-12 0c0 6.2-2.6 6.7-2.6 8.5h17.2c0-1.8-2.6-2.3-2.6-8.5Z" />
-                  <path d="M9.8 20a2.4 2.4 0 0 0 4.4 0" />
-                </svg>
+                <BellIcon size={19} strokeWidth={1.6} />
               </div>
               <strong>暂无新通知</strong>
               <span>资源审核结果和下载完成提醒会出现在这里。</span>

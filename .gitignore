@@ -11,3 +11,17 @@ screenshot*.png
 *.lnk
 .vscode/
 .idea/
+*.pem
+*.key
+*.pfx
+*.p12
+*.pub
+.ssh/
+.wrangler/
+.dev.vars*
+wrangler.*
+*.sqlite*
+*.db
+*.sql
+*.zip
+docs/mod-check.mjs

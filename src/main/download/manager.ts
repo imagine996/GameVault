@@ -80,6 +80,7 @@ export class DownloadManager extends EventEmitter {
   private pollTimer: NodeJS.Timeout | null = null
   private saveTimer: NodeJS.Timeout | null = null
   private polling = false
+  private stopped = false
   private lastSerialized = ''
 
   constructor(private readonly options: DownloadManagerOptions) {
@@ -103,7 +104,7 @@ export class DownloadManager extends EventEmitter {
       this.engineError = null
       await this.applySettings()
       await this.reattach()
-      this.pollTimer = setInterval(() => void this.poll(), 800)
+      this.syncPolling()
     } catch (error) {
       this.engineError = error instanceof Error ? error.message : String(error)
       this.emitSnapshot(true)
@@ -412,6 +413,7 @@ export class DownloadManager extends EventEmitter {
   }
 
   async shutdown(): Promise<void> {
+    this.stopped = true
     if (this.pollTimer) clearInterval(this.pollTimer)
     if (this.saveTimer) clearTimeout(this.saveTimer)
     this.saveNow()
@@ -626,7 +628,19 @@ export class DownloadManager extends EventEmitter {
     }
   }
 
+  private syncPolling(): void {
+    const active = !this.stopped && !this.engineError && this.tasks.some(
+      task => task.gid && (task.status === 'queued' || task.status === 'downloading'),
+    )
+    if (active && !this.pollTimer) this.pollTimer = setInterval(() => void this.poll(), 800)
+    if (!active && this.pollTimer) {
+      clearInterval(this.pollTimer)
+      this.pollTimer = null
+    }
+  }
+
   private emitSnapshot(force = false): void {
+    this.syncPolling()
     const snapshot = this.getSnapshot()
     const serialized = JSON.stringify(snapshot)
     if (!force && serialized === this.lastSerialized) return

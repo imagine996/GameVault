@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { DownloadSettings, DownloadStatus, DownloadTask } from '../types'
 import { formatBytes } from './BottomRow'
+import { DownloadIcon, FolderIcon, PauseIcon, PlayIcon, PlusIcon, TrashIcon } from './Icons'
 
 interface DownloadsPageProps {
   tasks: DownloadTask[]
@@ -86,7 +87,8 @@ export function DownloadsPage({
           <p>aria2 引擎 · HTTP / 磁力 / BitTorrent / thunder://</p>
         </div>
         <button className="downloads-dir-btn" onClick={onOpenDir}>
-          打开下载目录
+          <FolderIcon size={14} />
+          <span>打开下载目录</span>
         </button>
       </header>
 
@@ -106,7 +108,8 @@ export function DownloadsPage({
             onClick={() => void submit()}
             disabled={adding || !value.trim()}
           >
-            {adding ? '添加中…' : '添加下载'}
+            <PlusIcon size={14} />
+            <span>{adding ? '添加中…' : '添加下载'}</span>
           </button>
         </div>
         {hint && <div className="downloads-hint">{hint}</div>}
@@ -177,7 +180,9 @@ export function DownloadsPage({
 
         {tasks.length === 0 && !engineError ? (
           <div className="downloads-empty">
-            <div className="downloads-empty-icon">⇩</div>
+            <div className="downloads-empty-icon">
+              <DownloadIcon size={20} />
+            </div>
             <strong>还没有下载任务</strong>
             <span>在上方粘贴一个磁力或 HTTP 链接开始下载</span>
           </div>
@@ -249,18 +254,26 @@ export function DownloadsPage({
                         </button>
                       )}
                       {task.status === 'downloading' || task.status === 'queued' ? (
-                        <button onClick={() => onPause(task.id)}>暂停</button>
+                        <button onClick={() => onPause(task.id)}>
+                          <PauseIcon size={12} />
+                          <span>暂停</span>
+                        </button>
                       ) : (
                         <button
                           onClick={() => onResume(task.id)}
                           disabled={task.status === 'completed'}
                         >
-                          继续
+                          <PlayIcon size={12} filled />
+                          <span>继续</span>
                         </button>
                       )}
-                      <button onClick={() => onReveal(task.id)}>文件夹</button>
+                      <button onClick={() => onReveal(task.id)}>
+                        <FolderIcon size={12} />
+                        <span>文件夹</span>
+                      </button>
                       <button className="danger" onClick={() => onRemove(task.id)}>
-                        移除
+                        <TrashIcon size={12} />
+                        <span>移除</span>
                       </button>
                     </div>
                   </div>

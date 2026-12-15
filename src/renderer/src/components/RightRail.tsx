@@ -1,5 +1,6 @@
 import recommendArt from '../assets/10-recommend-art.jpg'
 import quietArt from '../assets/11-quiet-art.jpg'
+import { ChartIcon, ChevronRightIcon, FilterIcon, FlameIcon, SparkleIcon } from './Icons'
 
 interface RightRailProps {
   onFilter: (tag: string) => void
@@ -24,22 +25,35 @@ export function RightRail({
     <aside className="right">
       <section className="widget">
         <div className="widget-head">
-          <span>✦&nbsp; 今日推荐</span>
-          <button className="muted-link" onClick={() => notify('已打开今日推荐列表（原型演示）')}>
-            更多&nbsp; ›
+          <span className="ico-inline">
+            <SparkleIcon size={14} />
+            <span>今日推荐</span>
+          </span>
+          <button
+            className="muted-link ico-inline-tight"
+            onClick={() => notify('已打开今日推荐列表（原型演示）')}
+          >
+            <span>更多</span>
+            <ChevronRightIcon size={12} />
           </button>
         </div>
         <div className="recommend-art" style={{ backgroundImage: `url(${recommendArt})` }}>
           <div className="recommend-info">
             <div className="recommend-title">燕云十六声</div>
-            <div className="recommend-sub">🔥 热度 Top1</div>
+            <div className="recommend-sub ico-inline-tight">
+              <FlameIcon size={12} />
+              <span>热度 Top1</span>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="widget data-widget">
         <div className="widget-head" style={{ padding: 0, height: 42 }}>
-          <span>▥&nbsp; 你的游戏数据</span>
+          <span className="ico-inline">
+            <ChartIcon size={14} />
+            <span>你的游戏数据</span>
+          </span>
         </div>
         <div className="stat-row">
           <div>
@@ -84,7 +98,10 @@ export function RightRail({
 
       <section className="widget">
         <div className="widget-head">
-          <span>⌁&nbsp; 快速筛选</span>
+          <span className="ico-inline">
+            <FilterIcon size={14} />
+            <span>快速筛选</span>
+          </span>
           <button className="muted-link" onClick={onClear}>
             清除
           </button>

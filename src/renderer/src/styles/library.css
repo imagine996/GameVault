@@ -605,3 +605,6 @@
     width: calc(100% - 56px);
   }
 }
+
+.library-view .library-mod-button { border: 1px solid #d7b37566; background: #181511cc; color: #f1d39a; padding: 0 18px; height: 44px; border-radius: 7px; font: inherit; font-size: 14px; cursor: pointer }
+.library-view .library-mod-button:hover { background: #463820 }

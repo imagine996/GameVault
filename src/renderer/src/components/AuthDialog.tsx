@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { login, register, type AuthSession } from '../api/client'
+import { CloseIcon } from './Icons'
 
 interface AuthDialogProps {
   open: boolean
@@ -54,7 +55,7 @@ export function AuthDialog({
             <p>使用邮箱账号参与资源分享和评价</p>
           </div>
           <button className="resource-auth-close" onClick={onClose} aria-label="关闭">
-            ×
+            <CloseIcon size={15} />
           </button>
         </div>
 

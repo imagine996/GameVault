@@ -1,6 +1,7 @@
 import eventBg from '../assets/08-event-bg.jpg'
 import updateThumb from '../assets/09-update-thumb.jpg'
 import type { DownloadTask } from '../types'
+import { CheckIcon, ClockIcon, FlameIcon, PauseIcon, PlayIcon, RefreshIcon } from './Icons'
 
 interface BottomRowProps {
   tasks: DownloadTask[]
@@ -38,7 +39,10 @@ export function BottomRow({ tasks, onToggleTask, onTag }: BottomRowProps) {
     <div className="bottom-row">
       <section className="bottom-panel event-panel" style={{ backgroundImage: `url(${eventBg})` }}>
         <div className="event-content">
-          <div className="event-label">◷&nbsp; 限时活动</div>
+          <div className="event-label ico-inline-tight">
+            <ClockIcon size={12} />
+            <span>限时活动</span>
+          </div>
           <div className="event-title">夏日游戏狂欢季</div>
           <div className="event-desc">海量大作，限时折扣&nbsp; 8.1 – 8.31</div>
         </div>
@@ -46,7 +50,10 @@ export function BottomRow({ tasks, onToggleTask, onTag }: BottomRowProps) {
 
       <section className="bottom-panel tag-panel">
         <div className="section-title" style={{ fontSize: 13 }}>
-          <span style={{ color: '#ff6b63' }}>●</span>热门标签
+          <span style={{ color: '#e07b4f', display: 'inline-flex' }}>
+            <FlameIcon size={14} />
+          </span>
+          热门标签
         </div>
         <div className="tag-cloud">
           {TAGS.map((tag) => (
@@ -59,7 +66,10 @@ export function BottomRow({ tasks, onToggleTask, onTag }: BottomRowProps) {
 
       <section className="bottom-panel update-panel">
         <div className="section-title" style={{ fontSize: 13 }}>
-          <span style={{ color: '#d8b77b' }}>⟳</span>正在更新
+          <span style={{ color: '#d8b77b', display: 'inline-flex' }}>
+            <RefreshIcon size={14} />
+          </span>
+          正在更新
         </div>
         <div className="update-row">
           <img className="update-thumb" src={updateThumb} alt="" />
@@ -85,7 +95,13 @@ export function BottomRow({ tasks, onToggleTask, onTag }: BottomRowProps) {
               if (active) onToggleTask(active.id)
             }}
           >
-            {isCompleted ? '✓' : showPlay ? '▶' : 'Ⅱ'}
+            {isCompleted ? (
+              <CheckIcon size={13} />
+            ) : showPlay ? (
+              <PlayIcon size={12} filled />
+            ) : (
+              <PauseIcon size={12} />
+            )}
           </button>
         </div>
       </section>

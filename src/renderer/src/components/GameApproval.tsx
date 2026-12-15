@@ -7,6 +7,7 @@ import {
   type AuthSession,
   type GameReviewSummary,
 } from '../api/client'
+import { ThumbDownIcon, ThumbUpIcon } from './Icons'
 
 interface GameApprovalProps {
   gameId: string
@@ -69,14 +70,16 @@ export function GameApproval({ gameId, notify, onRequireAuth }: GameApprovalProp
           disabled={busy}
           onClick={() => void vote(true)}
         >
-          推荐
+          <ThumbUpIcon size={13} />
+          <span>推荐</span>
         </button>
         <button
           className={summary?.myVote === 'negative' ? 'active negative' : ''}
           disabled={busy}
           onClick={() => void vote(false)}
         >
-          不推荐
+          <ThumbDownIcon size={13} />
+          <span>不推荐</span>
         </button>
       </div>
       {total > 0 && <small>{total} 人评价</small>}

@@ -1,0 +1,360 @@
+.workspace:has(> .pc) {
+  display: block;
+  overflow: auto;
+  min-width: 0;
+}
+.pc {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 2.6vw, 42px) 46px;
+  font: 14px/1.5 var(--font-ui);
+  color: #f5efe6;
+  --gold: #efc788;
+  --line: #ffffff12;
+  --muted: #a39d96;
+}
+.pc :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.pc h2 {
+  font-size: 16px;
+  letter-spacing: 0.03em;
+}
+.pc p,
+.pc small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pc button,
+.pc input {
+  font: inherit;
+  color: inherit;
+  padding: 8px 13px;
+  border-radius: 7px;
+  background: #ffffff08;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.pc input {
+  background: #121212b0;
+  cursor: text;
+  min-width: 0;
+  width: 180px;
+}
+.pc button:hover:not(:disabled) {
+  background: #edcd8c13;
+  color: var(--gold);
+  border-color: #d1a76966;
+}
+.pc button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pc button:focus-visible,
+.pc input:focus {
+  outline: 2px solid var(--gold);
+}
+.pc-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 28px 36px;
+  min-height: 188px;
+  border: 1px solid #ffffff19;
+}
+.pc-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.pc-avatar {
+  height: 90px;
+  width: 90px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 38px;
+  background: linear-gradient(140deg, #665039, #252020 76%);
+  outline: 1px solid #c9a779;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 10px #f3c0800c;
+}
+.pc-identity {
+  min-width: 0;
+}
+.pc-hero small {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.17em;
+}
+.pc-hero h1 {
+  font-size: 29px;
+  line-height: 1.38;
+  margin: 5px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-hero p {
+  color: #d0c6bb;
+}
+.pc-actions,
+.pc form,
+.pc-heading,
+.pc-tabs,
+.pc-tiles article > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pc-actions,
+.pc form {
+  margin-top: 12px;
+}
+.pc .pc-actions button,
+.pc .pc-heading button,
+.pc-row button,
+.pc-tiles button {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.pc button.pc-gold {
+  background: #ebc68b;
+  color: #261b0b;
+  font-weight: 600;
+}
+.pc button.pc-gold:hover:not(:disabled) {
+  background: #ffdc9e;
+  color: #241a0b;
+}
+.pc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 16px 0 10px;
+}
+.pc-stats button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  background: linear-gradient(110deg, #25221f, #1b1917);
+  border-radius: 11px;
+  padding: 16px;
+  min-height: 88px;
+}
+.pc-stats svg:first-child,
+.pc-row > svg:first-child {
+  color: var(--gold);
+}
+.pc-stats svg:last-child,
+.pc-row > svg:last-child {
+  color: #8a8276;
+  margin-left: auto;
+}
+.pc-stats span {
+  font-size: 12px;
+  color: #bcb3a8;
+}
+.pc-stats strong {
+  display: block;
+  color: #fcf5ea;
+  font-size: 20px;
+  line-height: 1.35;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-tabs {
+  gap: clamp(12px, 2vw, 32px);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.pc .pc-tabs button {
+  padding: 14px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: #bcb4ac;
+}
+.pc .pc-tabs button[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.pc-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(244px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.pc-panel,
+.pc-tiles article {
+  background: #1b1917;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 20px;
+  min-width: 0;
+}
+.pc-panel + .pc-panel {
+  margin-top: 16px;
+}
+.pc-heading {
+  min-height: 42px;
+  margin-bottom: 6px;
+}
+.pc-heading h2 {
+  margin-right: auto;
+}
+.pc-hero + .pc-heading {
+  margin: 20px 0;
+}
+.pc .pc-heading button {
+  color: var(--gold);
+  border: none;
+  background: transparent;
+}
+.pc .pc-row,
+.gv-notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 4px;
+  text-align: left;
+  background: transparent;
+}
+.pc-row > span:not(.pc-cover) {
+  flex: 1;
+  min-width: 0;
+}
+.pc-row small,
+.pc-row strong,
+.gv-notice strong {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.pc-row strong {
+  font-weight: 550;
+  font-size: 14px;
+}
+.pc-row small {
+  margin-top: 3px;
+}
+.pc-row b,
+.pc-row em {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--gold);
+}
+.pc-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 68px;
+  height: 44px;
+  background: linear-gradient(130deg, #59432c, #332e2c);
+  color: var(--gold);
+  border-radius: 6px;
+}
+.pc-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pc-empty {
+  padding: 22px 10px 30px;
+  text-align: center;
+}
+.pc-empty p {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.pc-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 16px;
+}
+.pc-tiles article {
+  padding: 12px;
+}
+.pc-tiles .pc-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.15;
+  font-size: 32px;
+}
+.pc-tiles h3 {
+  margin: 12px 0;
+  font-size: 16px;
+}
+.pc-tiles article > button {
+  margin-top: 10px;
+}
+.gv-notice {
+  display: block;
+  color: #eee;
+  border-top: 1px solid #ffffff14;
+  cursor: pointer;
+}
+.gv-notice small {
+  color: #d5b47a;
+}
+.gv-notice:hover {
+  background: #ffffff08;
+}
+.sidebar .nav {
+  overflow-y: auto;
+  min-height: 0;
+}
+@media (max-width: 980px) {
+  .pc-stats {
+    gap: 6px;
+  }
+  .pc-stats button {
+    gap: 7px;
+    padding: 10px;
+  }
+  .pc-stats button > svg:last-child {
+    display: none;
+  }
+  .pc-columns {
+    grid-template-columns: 1fr;
+  }
+  .pc-hero {
+    padding: 22px;
+  }
+  .pc-stats strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .pc-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pc-avatar {
+    width: 58px;
+    height: 58px;
+  }
+  .pc-tabs {
+    gap: 10px;
+  }
+}

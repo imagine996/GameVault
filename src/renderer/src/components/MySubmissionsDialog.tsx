@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { myResources, type AuthSession, type MyResource } from '../api/client'
+import { CloseIcon } from './Icons'
 
 interface MySubmissionsDialogProps {
   open: boolean
@@ -55,7 +56,7 @@ export function MySubmissionsDialog({
             <p>审核通过后，资源会出现在游戏详情中</p>
           </div>
           <button onClick={onClose} aria-label="关闭">
-            ×
+            <CloseIcon size={15} />
           </button>
         </header>
 

@@ -1,7 +1,7 @@
 {
   "name": "gamevault",
-  "version": "0.0.3",
-  "description": "GameVault — desktop game library with an open-source download engine",
+  "version": "0.0.4",
+  "description": "GameVault 桌面游戏管家，管理本地和 Steam 游戏，浏览 MOD 合集、备份存档、查看限免与折扣。",
   "main": "./out/main/index.js",
   "author": "imagine996",
   "license": "PolyForm-Noncommercial-1.0.0",

@@ -1,42 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
-import avatar from '../assets/00-avatar.jpg'
 import { getSession, subscribeSession, type AuthSession } from '../api/client'
-import type { Game } from '../data/games'
+
 import { AccountPopover } from './AccountPopover'
 import { NotificationPopover } from './NotificationPopover'
+import {
+  BellIcon,
+  CloseIcon,
+  DownloadIcon,
+  MaximizeIcon,
+  MinimizeIcon,
+  SearchIcon,
+  UserIcon,
+} from './Icons'
 
 interface TopbarProps {
+  navigate: (page: string) => void
+  profileActive: boolean
+  tasks: import('../types').DownloadTask[]
   search: string
   onSearch: (value: string) => void
   onDownload: () => void
   activeDownloads: number
   notify: (message: string) => void
-  libraryGames: Game[]
+
   downloadActive?: boolean
   openAccountRequest?: number
 }
 
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M18 8.5a6 6 0 0 0-12 0c0 6.2-2.6 6.7-2.6 8.5h17.2c0-1.8-2.6-2.3-2.6-8.5Z" />
-      <path d="M9.8 20a2.4 2.4 0 0 0 4.4 0" />
-    </svg>
-  )
-}
-
 export function Topbar({
+  navigate,
+  profileActive,
+  tasks,
   search,
   onSearch,
   onDownload,
   activeDownloads,
   notify,
-  libraryGames,
+
   downloadActive = false,
   openAccountRequest = 0,
 }: TopbarProps) {
   const [session, setSessionState] = useState<AuthSession | null>(() => getSession())
-  const [accountOpen, setAccountOpen] = useState(() => !getSession())
+  const [accountOpen, setAccountOpen] = useState(false)
   const [notificationOpen, setNotificationOpen] = useState(false)
   const notificationRef = useRef<HTMLDivElement>(null)
 
@@ -71,88 +76,88 @@ export function Topbar({
 
   return (
     <>
-    <header
-      className="topbar"
-      onDoubleClick={() => window.api.window.toggleMaximize()}
-    >
-      <label className="search">
-        <span>⌕</span>
-        <input
-          value={search}
-          onChange={(event) => onSearch(event.target.value)}
-          placeholder="搜索游戏、标签或关键词…"
-          autoComplete="off"
-        />
-      </label>
+      <header className="topbar" onDoubleClick={() => window.api.window.toggleMaximize()}>
+        <label className="search">
+          <span className="search-ico">
+            <SearchIcon size={15} />
+          </span>
+          <input
+            value={search}
+            onChange={(event) => onSearch(event.target.value)}
+            placeholder="搜索游戏、标签或关键词…"
+            autoComplete="off"
+          />
+        </label>
 
-      <div className="top-spacer" />
+        <div className="top-spacer" />
 
-      <button
-        className={`top-btn download-btn ${downloadActive ? 'active' : ''}`}
-        title="下载管理"
-        onClick={onDownload}
-      >
-        ⇩
-        {activeDownloads > 0 && <span className="badge">{activeDownloads}</span>}
-      </button>
-
-      <div className="top-anchor" ref={notificationRef}>
         <button
-          className={`top-btn top-btn-bell ${notificationOpen ? 'active' : ''}`}
-          title="通知"
-          onClick={() => {
-            setNotificationOpen((value) => !value)
-            setAccountOpen(false)
-          }}
+          className={`top-btn download-btn ${downloadActive ? 'active' : ''}`}
+          title="下载管理"
+          onClick={onDownload}
         >
-          <BellIcon />
+          <DownloadIcon size={16} />
+          {activeDownloads > 0 && <span className="badge">{activeDownloads}</span>}
         </button>
-        <NotificationPopover
-          open={notificationOpen}
-          onClose={() => setNotificationOpen(false)}
-        />
-      </div>
 
-      <div className="top-anchor">
-        <button
-          className={`user-avatar ${session ? 'signed-in' : ''} ${accountOpen ? 'active' : ''}`}
-          onClick={() => {
-            setAccountOpen((value) => !value)
-            setNotificationOpen(false)
-          }}
-          title={session ? session.user.email : '登录 / 注册'}
-        >
-          {session ? (
-            <span className="user-avatar-letter">
-              {session.user.email.slice(0, 1).toUpperCase()}
-            </span>
-          ) : (
-            <img src={avatar} alt="" />
-          )}
-          <i className="user-status-dot" />
+        <div className="top-anchor" ref={notificationRef}>
+          <button
+            className={`top-btn top-btn-bell ${notificationOpen ? 'active' : ''}`}
+            title="通知"
+            onClick={() => {
+              setNotificationOpen((value) => !value)
+              setAccountOpen(false)
+            }}
+          >
+            <BellIcon size={16} />
+          </button>
+          <NotificationPopover
+            tasks={tasks}
+            navigate={navigate}
+            open={notificationOpen}
+            onClose={() => setNotificationOpen(false)}
+          />
+        </div>
+
+        <div className="top-anchor">
+          <button
+            className={`user-avatar ${session ? 'signed-in' : ''} ${accountOpen || profileActive ? 'active' : ''}`}
+            onClick={() => {
+              setAccountOpen(false)
+              navigate('个人中心')
+              setNotificationOpen(false)
+            }}
+            title="个人中心"
+            aria-label="个人中心"
+          >
+            {session ? (
+              <span className="user-avatar-letter">
+                {(session.user.nickname || session.user.email).slice(0, 1).toUpperCase()}
+              </span>
+            ) : (
+              <span className="user-avatar-fallback">
+                <UserIcon size={15} />
+              </span>
+            )}
+            <i className="user-status-dot" />
+          </button>
+        </div>
+
+        <span className="top-divider" aria-hidden="true" />
+
+        <button className="top-btn" title="最小化" onClick={() => window.api.window.minimize()}>
+          <MinimizeIcon size={14} />
         </button>
-      </div>
-
-      <button className="top-btn" title="最小化" onClick={() => window.api.window.minimize()}>
-        —
-      </button>
-      <button
-        className="top-btn"
-        title="最大化"
-        onClick={() => window.api.window.toggleMaximize()}
-      >
-        □
-      </button>
-      <button className="top-btn top-btn-close" title="关闭" onClick={() => window.api.window.close()}>
-        ×
-      </button>
-    </header>
-    <AccountPopover
-      open={accountOpen}
-      onClose={() => setAccountOpen(false)}
-      notify={notify}
-      historyGames={libraryGames.filter((game) => !game.installed)}
-    />
+        <button className="top-btn" title="最大化" onClick={() => window.api.window.toggleMaximize()}>
+          <MaximizeIcon size={13} />
+        </button>
+        <button className="top-btn top-btn-close" title="关闭" onClick={() => window.api.window.close()}>
+          <CloseIcon size={14} />
+        </button>
+      </header>
+      {accountOpen && (
+        <AccountPopover open={accountOpen} onClose={() => setAccountOpen(false)} notify={notify} />
+      )}
     </>
   )
 }

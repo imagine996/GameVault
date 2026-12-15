@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Game } from '../data/games'
+import { CloseIcon, WrenchIcon } from './Icons'
 
 interface RepairDialogProps {
   game: Game
@@ -78,11 +79,14 @@ export function RepairDialog({ game, onClose, notify }: RepairDialogProps) {
       <section className="repair-dialog" onClick={(event) => event.stopPropagation()}>
         <header className="float-head repair-head">
           <div>
-            <h2>修复游戏</h2>
+            <h2 className="ico-inline">
+              <WrenchIcon size={15} />
+              <span>修复游戏</span>
+            </h2>
             <p>{game.name}</p>
           </div>
           <button className="float-close" onClick={onClose} aria-label="关闭">
-            ×
+            <CloseIcon size={15} />
           </button>
         </header>
 

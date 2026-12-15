@@ -25,10 +25,12 @@ export interface LibraryGamePayload {
   lastLaunchedAt: number
   cloudSave: string
   modifier: string
+  modLauncher?: string
   source: string
 }
 
 export interface AppSettingsPayload {
+  minimizeOnPlay: boolean
   autoLaunch: boolean
   downloadNoSleep: boolean
   closeBehavior: 'minimize-to-tray' | 'exit'
@@ -66,6 +68,9 @@ export interface GameVaultApi {
   library: {
     list: () => Promise<LibraryGamePayload[]>
     refresh: () => Promise<LibraryGamePayload[]>
+    steam: () => Promise<number|null>
+    backup: () => Promise<string|undefined>
+    modLauncher:(id:string,action:'choose'|'launch'|'clear')=>Promise<void>
     add: () => Promise<LibraryGamePayload | null>
     launch: (id: string) => Promise<void>
     repair: (id: string) => Promise<{ ok: boolean; message: string }>

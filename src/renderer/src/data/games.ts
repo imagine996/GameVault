@@ -11,6 +11,8 @@ import quietArt from '../assets/11-quiet-art.jpg'
 export interface Game {
   id: string
   gameId?: string
+  modLauncher?: boolean
+  steam?: boolean
   igdbSlug?: string
   name: string
   title: string

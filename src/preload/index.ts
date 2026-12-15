@@ -25,6 +25,9 @@ const api = {
   library: {
     list: () => ipcRenderer.invoke('library:list'),
     refresh: () => ipcRenderer.invoke('library:refresh'),
+    steam: () => ipcRenderer.invoke('library:steam'),
+    backup: () => ipcRenderer.invoke('library:backup'),
+    modLauncher: (id:string,action:string) => ipcRenderer.invoke('library:modLauncher',id,action),
     add: () => ipcRenderer.invoke('library:add'),
     launch: (id: string) => ipcRenderer.invoke('library:launch', id),
     repair: (id: string) => ipcRenderer.invoke('library:repair', id),

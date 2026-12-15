@@ -13,6 +13,8 @@ import {
   listCatalogGames,
   type CatalogGame,
 } from '../api/catalog'
+import {savedGames,saveGames} from '../data/personal'
+import { ModOverlay } from './ModEntry'
 import { ResourcePanel } from './ResourcePanel'
 import { DiscussionPanel } from './DiscussionPanel'
 import { GameApproval } from './GameApproval'
@@ -22,8 +24,21 @@ import {
   requirementFields,
   type PcRequirement,
 } from '../data/requirements'
+import {
+  BoxIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CommunityIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  HeartIcon,
+  PackageIcon,
+  SaveIcon,
+  SlidersIcon,
+} from './Icons'
 
 interface DiscoverPageProps {
+  navigate:(page:string)=>void
   query: string
   notify: (message: string) => void
   onOpenLibrary: () => void
@@ -79,6 +94,7 @@ const heroFor = (game: DiscoverGame) =>
   game.heroUrl || discoverHero(game.heroId ?? game.coverId)
 
 export function DiscoverPage({
+  navigate,
   query,
   notify,
   onOpenLibrary,
@@ -95,7 +111,7 @@ export function DiscoverPage({
   )
   const [assetPanel, setAssetPanel] = useState<AssetKind | null>(null)
   const [discussionOpen, setDiscussionOpen] = useState(false)
-  const [wishlist, setWishlist] = useState<Set<string>>(new Set())
+  const [wishlist, setWishlist] = useState<Set<string>>(()=>new Set(savedGames().map(g=>g.id)))
   const [remoteGames, setRemoteGames] = useState<DiscoverGame[] | null>(null)
   const [remoteTotal, setRemoteTotal] = useState(0)
   const [remotePage, setRemotePage] = useState(1)
@@ -209,12 +225,12 @@ export function DiscoverPage({
   }, [initialGameId])
 
   useEffect(() => {
-    if (featured.length <= 1) return
+    if (detail || featured.length <= 1) return
     const timer = window.setInterval(() => {
-      setHeroIndex((current) => (current + 1) % featured.length)
+      if (!document.hidden) setHeroIndex((current) => (current + 1) % featured.length)
     }, 9_000)
     return () => window.clearInterval(timer)
-  }, [featured.length])
+  }, [featured.length, detail])
 
   useEffect(() => {
     if (!detail) return
@@ -226,17 +242,14 @@ export function DiscoverPage({
   }, [detail])
 
   const toggleWishlist = (game: DiscoverGame) => {
-    setWishlist((current) => {
-      const next = new Set(current)
-      if (next.has(game.id)) {
-        next.delete(game.id)
-        notify(`已取消收藏「${game.name}」`)
-      } else {
-        next.add(game.id)
-        notify(`已收藏「${game.name}」`)
-      }
-      return next
-    })
+    const list=savedGames()
+    const remove=list.some(g=>g.id===game.id)
+    const next=remove?list.filter(g=>g.id!==game.id):[{id:game.id,name:game.name,image:coverFor(game)},...list]
+    try{
+      saveGames(next)
+      setWishlist(new Set(next.map(g=>g.id)))
+      notify((remove?'已取消收藏':'已收藏到个人中心')+'「'+game.name+'」')
+    }catch{notify('本机存储不足，无法更新收藏')}
   }
 
   const loadMoreGames = async () => {
@@ -287,7 +300,8 @@ export function DiscoverPage({
     return (
       <div className="discover-page discover-detail-page">
         <button className="discover-back" onClick={() => setDetail(null)}>
-          <span>‹</span> 返回发现
+          <ChevronLeftIcon size={15} />
+          <span>返回发现</span>
         </button>
 
         <section className="discover-detail-hero">
@@ -316,25 +330,29 @@ export function DiscoverPage({
                 className="discover-detail-action"
                 onClick={() => setAssetPanel('mod')}
               >
-                MOD
+                <BoxIcon size={14} />
+                <span>MOD</span>
               </button>
               <button
                 className="discover-detail-action"
                 onClick={() => setAssetPanel('save')}
               >
-                存档
+                <SaveIcon size={14} />
+                <span>存档</span>
               </button>
               <button
                 className="discover-detail-action"
                 onClick={() => setAssetPanel('trainer')}
               >
-                修改器
+                <SlidersIcon size={14} />
+                <span>修改器</span>
               </button>
               <button
                 className="discover-detail-action"
                 onClick={() => setDiscussionOpen(true)}
               >
-                讨论
+                <CommunityIcon size={14} />
+                <span>讨论</span>
               </button>
             </div>
 
@@ -411,7 +429,8 @@ export function DiscoverPage({
               onRequireAuth={onOpenAccount}
             />
             <button className="discover-detail-get" onClick={() => setAssetPanel('resource')}>
-              获取资源
+              <DownloadIcon size={15} />
+              <span>获取资源</span>
             </button>
             <button
               className="discover-detail-store"
@@ -422,21 +441,28 @@ export function DiscoverPage({
                 )
               }
             >
-              正版购买
+              <ExternalLinkIcon size={14} />
+              <span>正版购买</span>
             </button>
             <button className="discover-detail-local" onClick={() => void importLocalInstaller()}>
-              添加本地安装包
+              <PackageIcon size={14} />
+              <span>添加本地安装包</span>
             </button>
             <button
               className={`discover-detail-fav ${wishlist.has(detail.id) ? 'active' : ''}`}
               onClick={() => toggleWishlist(detail)}
             >
-              {wishlist.has(detail.id) ? '已收藏' : '收藏'}
+              <HeartIcon size={14} filled={wishlist.has(detail.id)} />
+              <span>{wishlist.has(detail.id) ? '已收藏' : '收藏'}</span>
             </button>
           </aside>
         </div>
 
-        {assetPanel && (
+        {assetPanel === 'mod' && (
+          <ModOverlay gameId={detail.id} gameName={detail.name} art={heroFor(detail)} notify={notify}
+            onClose={() => setAssetPanel(null)} onRequireAuth={onOpenAccount} />
+        )}
+        {assetPanel && assetPanel !== 'mod' && (
           <ResourcePanel
             gameId={detail.id}
             gameName={detail.name}
@@ -468,6 +494,7 @@ export function DiscoverPage({
 
   return (
     <div className="discover-page">
+      <div className="gv-jump"><strong>发现游戏</strong><button onClick={()=>navigate('商店')}>本周限免与折扣 ↗</button><button onClick={()=>navigate('社区')}>新游与资讯 ↗</button></div>
       <header className="discover-header">
         <div>
           <h1>发现游戏</h1>
@@ -508,14 +535,15 @@ export function DiscoverPage({
                 className={`discover-secondary ${wishlist.has(hero.id) ? 'active' : ''}`}
                 onClick={() => toggleWishlist(hero)}
               >
-                {wishlist.has(hero.id) ? '已收藏' : '收藏'}
+                <HeartIcon size={14} filled={wishlist.has(hero.id)} />
+                <span>{wishlist.has(hero.id) ? '已收藏' : '收藏'}</span>
               </button>
             </div>
           </div>
 
           <div className="discover-hero-controls">
             <button aria-label="上一个" onClick={() => switchHero(-1)}>
-              ‹
+              <ChevronLeftIcon size={14} />
             </button>
             <div className="discover-hero-dots">
               {featured.map((game, index) => (
@@ -528,7 +556,7 @@ export function DiscoverPage({
               ))}
             </div>
             <button aria-label="下一个" onClick={() => switchHero(1)}>
-              ›
+              <ChevronRightIcon size={14} />
             </button>
           </div>
         </section>
@@ -602,7 +630,7 @@ export function DiscoverPage({
                     toggleWishlist(game)
                   }}
                 >
-                  ♥
+                  <HeartIcon size={13} filled={wishlist.has(game.id)} />
                 </button>
               </div>
               <div className="discover-card-name">{game.name}</div>
