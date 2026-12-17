@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import type { AppSettingsPayload } from '../global'
+import type { AppSettingsPayload, UpdateStatePayload } from '../global'
+import { UpdateSettings } from './UpdateSettings'
 
 interface SettingsPageProps {
+  updater: UpdateStatePayload | null
   notify: (message: string) => void
 }
 
-export function SettingsPage({ notify }: SettingsPageProps) {
+export function SettingsPage({ notify, updater }: SettingsPageProps) {
   const [settings, setSettings] = useState<AppSettingsPayload | null>(null)
   const [saving, setSaving] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -61,10 +63,11 @@ export function SettingsPage({ notify }: SettingsPageProps) {
       <div className="settings-shell">
         <header className="settings-header">
           <h1>设置</h1>
-          <p>管理启动、下载、窗口和智能安装行为。</p>
+          <p>检查版本更新，管理启动、下载和窗口行为。</p>
         </header>
 
         <div className="settings-panel">
+          <UpdateSettings state={updater} notify={notify} />
           <section className="settings-group">
             <div className="settings-group-head">
               <h2>启动设置</h2>

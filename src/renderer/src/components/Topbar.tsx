@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getSession, subscribeSession, type AuthSession } from '../api/client'
 
 import { AccountPopover } from './AccountPopover'
+import { hasUpdate, type UpdateStatePayload } from '../../../shared/update'
 import { NotificationPopover } from './NotificationPopover'
 import {
   BellIcon,
@@ -9,11 +10,14 @@ import {
   DownloadIcon,
   MaximizeIcon,
   MinimizeIcon,
+  RefreshIcon,
   SearchIcon,
   UserIcon,
 } from './Icons'
 
 interface TopbarProps {
+  update: UpdateStatePayload | null
+  onUpdate: () => void
   navigate: (page: string) => void
   profileActive: boolean
   tasks: import('../types').DownloadTask[]
@@ -28,6 +32,8 @@ interface TopbarProps {
 }
 
 export function Topbar({
+  update,
+  onUpdate,
   navigate,
   profileActive,
   tasks,
@@ -90,6 +96,18 @@ export function Topbar({
         </label>
 
         <div className="top-spacer" />
+
+        {hasUpdate(update) && (
+          <button
+            className="top-btn version-alert"
+            title={`GameVault v${update?.version} · 点击查看更新`}
+            aria-label={`查看 GameVault v${update?.version} 更新`}
+            onClick={onUpdate}
+          >
+            <RefreshIcon size={17} />
+            <span aria-hidden="true" />
+          </button>
+        )}
 
         <button
           className={`top-btn download-btn ${downloadActive ? 'active' : ''}`}

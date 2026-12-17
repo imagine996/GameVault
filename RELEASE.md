@@ -1,17 +1,19 @@
-## [下载 GameVault v0.0.4 · Windows 64 位 ZIP](https://github.com/imagine996/GameVault/releases/download/v0.0.4/GameVault-v0.0.4-Windows-x64.zip)
+## 下载 GameVault v0.0.5
 
-管理电脑里已经装好的游戏，找 MOD、备份存档、查看商店优惠。打开就能用，管理本地游戏无需注册。
+**[Windows 64 位安装包（x64，推荐）](https://github.com/imagine996/GameVault/releases/download/v0.0.5/GameVault-Setup-0.0.5-x64.exe)**　 · 　[Windows 32 位安装包（x86）](https://github.com/imagine996/GameVault/releases/download/v0.0.5/GameVault-Setup-0.0.5-x86.exe)
 
-**安装或更新**　完全退出旧版（包括系统托盘），把 ZIP 完整解压到新文件夹，例如 `D:\GameVault`，双击 `GameVault.exe`。请保留文件夹中的所有文件。v0.0.3 用户需手动更新，无需移动已安装的游戏。请下载上方链接中的 Windows 版，页面下方的 Source code 是源码。
+用一个游戏库管理本地和 Steam 游戏，找 MOD 合集、备份存档、查看折扣与限免。管理本地游戏无需注册。
 
 ### 这次更新了什么
 
-- **游戏库**　选择 Steam 安装目录或 SteamLibrary，批量导入本机已安装的游戏。也可以单独添加游戏启动程序。
-- **MOD 中心**　按游戏浏览 MOD 和合集，点击百度、夸克或迅雷网盘直接访问分享页。关联已有的 MOD 启动器后，可以从游戏库启动。
-- **个人中心**　点右上角头像，查看最近游玩、本机收藏、资源审核、互动和备份记录。
-- **存档与时长**　选择存档文件夹进行本地备份。登录后可主动同步游玩时长，换电脑也能查看账号记录。
-- **商店与社区**　查看 Steam 新游、折扣和 Epic 限免，前往官方商店确认领取，也可以发布游戏介绍和参与讨论。
+- **双击安装**　选择对应系统的 EXE，可自选安装位置。完成后从桌面或开始菜单打开 GameVault。
+- **在软件内更新**　打开「设置 → 版本更新」即可检查版本。有新版时，顶栏下载按钮左侧会出现更新图标。点击进入更新页，下载完成后选择「重启并安装」。安装完成后提醒自动消失。
+- **从系统卸载**　在 Windows「设置 → 应用」中找到 GameVault 即可卸载。默认保留个人设置和游戏库记录。
 
-存档文件不会随时长同步。MOD 需要按作者说明安装。此版本未做 Windows 代码签名，请从本仓库下载并核对校验值。
+### 从旧版升级
 
-[反馈使用问题](https://github.com/imagine996/GameVault/issues)
+先从系统托盘退出旧版，再手动安装一次上面的 EXE。v0.0.4 解压版请另选一个独立的安装目录，避免覆盖旧文件或游戏目录。无需移动已安装的游戏。
+
+只需下载一个 EXE。下方的 `.yml` 和 `.blockmap` 由软件更新时使用，Source code 是开发者源码。当前版本未做 Windows 代码签名，请从本仓库下载并核对校验值。
+
+[使用说明](https://github.com/imagine996/GameVault#readme)　 · 　[反馈问题](https://github.com/imagine996/GameVault/issues)

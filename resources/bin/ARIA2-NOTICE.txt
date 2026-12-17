@@ -2,7 +2,7 @@ aria2c 1.37.0
 =============
 
 This directory contains the unmodified aria2c.exe binary from the official
-aria2 1.37.0 Windows x64 build:
+aria2 1.37.0 Windows build matching this installation (x86 or x64):
 
   https://github.com/aria2/aria2/releases/tag/release-1.37.0
 

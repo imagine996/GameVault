@@ -433,8 +433,7 @@
 .float-panel,
 .resource-panel,
 .discussion-panel,
-.repair-dialog,
-.update-prompt {
+.repair-dialog {
   border-radius: var(--gv-radius-md);
   border-color: var(--gv-border);
 }
@@ -443,8 +442,7 @@
 .float-panel,
 .resource-panel,
 .discussion-panel,
-.repair-dialog,
-.update-prompt {
+.repair-dialog {
   background: rgba(21, 18, 14, 0.98);
   box-shadow: 0 26px 76px rgba(0, 0, 0, 0.56);
 }

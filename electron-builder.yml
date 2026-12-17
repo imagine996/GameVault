@@ -13,6 +13,8 @@ files:
 extraResources:
   - from: resources/bin
     to: bin
+  - from: resources/aria2/${arch}
+    to: bin
   - from: resources/icon.png
     to: icon.png
   - from: resources/icon.ico
@@ -21,6 +23,10 @@ extraResources:
     to: tray-icon.png
   - from: resources/updater
     to: updater
+
+extraFiles:
+  - LICENSE
+  - THIRD_PARTY_NOTICES.md
 
 win:
   icon: resources/icon.ico
@@ -31,14 +37,16 @@ win:
         - ia32
 
 nsis:
+  buildUniversalInstaller: false
   oneClick: false
   perMachine: false
+  deleteAppDataOnUninstall: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: GameVault
 
-artifactName: GameVault-${version}-${arch}.${ext}
+artifactName: GameVault-Setup-${version}-${arch}.${ext}
 
 publish:
   provider: github

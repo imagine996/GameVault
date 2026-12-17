@@ -9,7 +9,7 @@ import { LibraryPage } from './components/LibraryPage'
 import { SearchPage } from './components/SearchPage'
 import { RepairDialog } from './components/RepairDialog'
 import { Toast } from './components/Toast'
-import { UpdatePrompt } from './components/UpdatePrompt'
+import { useUpdater } from './components/UpdateSettings'
 import { games, type Game } from './data/games'
 import { discoverCover, discoverGames } from './data/discover'
 import { sourceRating } from './data/source'
@@ -71,6 +71,7 @@ function toLibraryGame(item: LibraryGamePayload): Game {
 }
 
 export default function App() {
+  const update = useUpdater()
   const [page, setPage] = useState(() => {
     if (window.location.hash === '#library') return '游戏库'
     if (window.location.hash === '#settings') return '设置'
@@ -460,6 +461,11 @@ export default function App() {
 
         <main className="main">
           <Topbar navigate={navigate} tasks={tasks} profileActive={['个人中心','我的分享'].includes(page)}
+            update={update}
+            onUpdate={() => {
+              navigate('设置')
+              workspaceRef.current?.scrollTo({ top: 0 })
+            }}
             search={query}
             onSearch={handleSearch}
             onDownload={() => setPage('下载')}
@@ -588,14 +594,13 @@ export default function App() {
                 onOpenGame={openDiscoverGame}
               />
             ) : (
-              <SettingsPage notify={notify} />
+              <SettingsPage notify={notify} updater={update} />
             )}
           </div>
         </main>
       </div>
 
       <Toast message={toast} />
-      <UpdatePrompt />
       {repairTarget && (
         <RepairDialog
           game={repairTarget}

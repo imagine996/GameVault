@@ -2,17 +2,23 @@
 
 <h1 align="center">GameVault 游戏管家</h1>
 <p align="center">把散落在电脑里的游戏放进同一个游戏库。想玩就打开，想换个玩法就看看 MOD 合集。</p>
-<p align="center"><strong><a href="https://github.com/imagine996/GameVault/releases/download/v0.0.4/GameVault-v0.0.4-Windows-x64.zip">下载 v0.0.4 · Windows 64 位 ZIP</a></strong>　 · 　<a href="https://github.com/imagine996/GameVault/releases/latest">最新版本与更新说明</a>　 · 　<a href="https://github.com/imagine996/GameVault/issues">反馈问题</a></p>
+<p align="center"><strong><a href="https://github.com/imagine996/GameVault/releases/download/v0.0.5/GameVault-Setup-0.0.5-x64.exe">下载 v0.0.5 · Windows x64 安装包</a></strong>　 · 　<a href="https://github.com/imagine996/GameVault/releases/download/v0.0.5/GameVault-Setup-0.0.5-x86.exe">Windows x86 安装包</a>　 · 　<a href="https://github.com/imagine996/GameVault/releases/latest">更新说明</a>　 · 　<a href="https://github.com/imagine996/GameVault/issues">反馈问题</a></p>
 
 ![GameVault 个人中心，显示最近游玩、收藏与常用功能，图中为示例数据](docs/profile-preview.jpg)
 
 ## 第一次使用
 
-1. **下载并解压**　把上方 ZIP 完整解压到新文件夹，例如 `D:\GameVault`。不要在压缩包里直接运行。
-2. **打开 GameVault.exe**　本机游戏管理无需注册。第一次打开时，选择「导入 Steam 游戏」或「添加本地游戏」。
+1. **下载安装**　大多数电脑选 x64，32 位 Windows 选 x86。可在 Windows「设置 → 系统 → 系统信息」查看系统类型。双击下载的 EXE，按提示完成安装。请选择独立的程序目录，避免与游戏或存档共用文件夹。
+2. **打开 GameVault**　从桌面或开始菜单启动。本机游戏管理无需注册。第一次打开时，选择「导入 Steam 游戏」或「添加本地游戏」。
 3. **选一款游戏开始玩**　在游戏库点「启动游戏」。默认会最小化窗口，想保留窗口可在设置里关闭。
 
-从 v0.0.3 更新时，请先在系统托盘退出旧版，再解压新版。游戏文件不用搬家。当前版本未做 Windows 代码签名，请使用本仓库的 [Releases](https://github.com/imagine996/GameVault/releases) 下载并核对 SHA-256。下载列表里的 Source code 是给开发者的源码。
+## 更新与卸载
+
+- **从旧版升级**　在系统托盘退出 GameVault，再手动安装一次对应架构的 EXE。使用 v0.0.4 解压版的玩家，请选择新的程序目录。游戏文件不用搬家。
+- **检查更新**　进入「设置 → 版本更新」，可以查看当前版本、检查更新和阅读更新日志。有新版时，顶栏下载按钮左侧会出现更新图标。点击图标即可下载，准备好后点「重启并安装」。更新完成后图标自动隐藏。
+- **卸载**　在 Windows「设置 → 应用 → 已安装的应用」或「应用和功能」找到 GameVault，选择「卸载」。默认保留本机设置与游戏库记录。
+
+当前版本未做 Windows 代码签名。请使用本仓库的 [Releases](https://github.com/imagine996/GameVault/releases) 下载并核对 SHA-256。只需下载一个 EXE，其他文件供更新程序和开发者使用。
 
 ## 想做什么，就从这里开始
 
@@ -43,6 +49,6 @@ GameVault 不托管游戏或 MOD 文件。请仅分享有权发布的内容。
 
 ## 开源与许可
 
-这里提供 Windows 客户端源码。使用 Node.js 22 和 npm 安装依赖后，运行 `npm run dev` 开发，或运行 `npm run build` 构建。
+这里提供 Windows 客户端源码。使用 Node.js 22 和 npm 安装依赖后，运行 `npm run dev` 开发，或在 Windows 上运行 `npm run dist` 生成 x64 和 x86 安装程序与各自的更新文件。
 
 本项目采用 [PolyForm Noncommercial 1.0.0](LICENSE)，仅限非商业用途。参见 [第三方组件说明](THIRD_PARTY_NOTICES.md)。

@@ -1,6 +1,7 @@
-name: Publish Windows ZIP
+name: Windows installers
 on:
   push:
+    branches: ['main']
     tags: ['v*']
   workflow_dispatch:
 
@@ -8,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
+  windows:
     runs-on: windows-latest
+    timeout-minutes: 18
     permissions:
       contents: write
     steps:
@@ -20,27 +21,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check version
+      - name: Check release version
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           if ("v$version" -ne $env:GITHUB_REF_NAME) { throw 'Tag does not match package.json' }
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm run build
-      - name: Build Windows x64
-        run: npx --no-install electron-builder --win --x64 --dir --publish never
-      - name: Package the desktop app only
-        run: |
-          $dir = 'release/win-unpacked'
-          if (!(Test-Path "$dir/GameVault.exe") -or !(Test-Path "$dir/resources/app.asar")) { throw 'Missing app' }
-          Copy-Item LICENSE,THIRD_PARTY_NOTICES.md -Destination $dir
-          $archive = "GameVault-$env:GITHUB_REF_NAME-Windows-x64.zip"
-          [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $dir).Path,(Join-Path $PWD $archive))
-          $sha = (Get-FileHash $archive -Algorithm SHA256).Hash
-          Add-Content -Path RELEASE.md -Value "`nSHA-256  $sha"
-      - name: Publish release
+      - run: npm run test:updater
+      - name: Build x64 and x86 installers and verify update manifests
+        run: npm run dist
+      - name: Verify install, Windows uninstall entry and removal on both architectures
+        timeout-minutes: 5
+        run: ./scripts/test-installers.ps1
+      - name: Publish installers and update metadata
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $zip = "GameVault-$env:GITHUB_REF_NAME-Windows-x64.zip"
-          gh release create $env:GITHUB_REF_NAME $zip --verify-tag --title "GameVault $env:GITHUB_REF_NAME · Windows 游戏管家" --notes-file RELEASE.md --latest
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $dir = "release/v$version"
+          $assets = @()
+          Add-Content RELEASE.md -Value "`n### SHA-256`n"
+          foreach ($arch in 'x64','x86') {
+            $exe = "$dir/GameVault-Setup-$version-$arch.exe"
+            $assets += @($exe, "$exe.blockmap", "$dir/latest-$arch.yml")
+            $sha = (Get-FileHash $exe -Algorithm SHA256).Hash
+            Add-Content RELEASE.md -Value ('- **{0}** `{1}`' -f $arch, $sha)
+          }
+          gh release create $env:GITHUB_REF_NAME @assets --verify-tag --title "GameVault $env:GITHUB_REF_NAME · Windows 游戏管家" --notes-file RELEASE.md --latest

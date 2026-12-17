@@ -1,4 +1,6 @@
 import type { DownloadSnapshot } from './types'
+import type { UpdateStatePayload } from '../../shared/update'
+export type { UpdateStatePayload } from '../../shared/update'
 
 export interface LibraryEnvironmentReport {
   vcRedistX64: boolean
@@ -35,21 +37,6 @@ export interface AppSettingsPayload {
   downloadNoSleep: boolean
   closeBehavior: 'minimize-to-tray' | 'exit'
   autoDeleteArchive: boolean
-}
-
-export interface UpdateStatePayload {
-  status:
-    | 'dev'
-    | 'idle'
-    | 'checking'
-    | 'available'
-    | 'not-available'
-    | 'downloading'
-    | 'downloaded'
-    | 'error'
-  version?: string
-  percent?: number
-  message?: string
 }
 
 export interface GameVaultApi {

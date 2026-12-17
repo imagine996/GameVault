@@ -4,7 +4,7 @@
 
 - Project: https://github.com/aria2/aria2
 - License: GNU General Public License v2.0
-- Binary: `resources/bin/aria2c.exe`
+- Binary installed at `resources/bin/aria2c.exe` from the matching Windows x64 or ia32 build under `resources/aria2/`.
 - Source: https://github.com/aria2/aria2/releases/tag/release-1.37.0
 
 aria2 is distributed as a separate executable process. This application invokes it

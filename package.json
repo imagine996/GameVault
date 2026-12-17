@@ -1,6 +1,6 @@
 {
   "name": "gamevault",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "GameVault 桌面游戏管家，管理本地和 Steam 游戏，浏览 MOD 合集、备份存档、查看限免与折扣。",
   "main": "./out/main/index.js",
   "author": "imagine996",
@@ -18,8 +18,8 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "dist": "npm run build && electron-builder --win --x64 --ia32",
-    "dist:publish": "npm run build && electron-builder --win --x64 --ia32 --publish always"
+    "dist": "npm run build && node scripts/build-windows.cjs",
+    "test:updater": "node --test scripts/updater.test.cjs"
   },
   "dependencies": {
     "electron-updater": "^6.6.2",

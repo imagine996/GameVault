@@ -115,7 +115,7 @@ if (process.env['GAMEVAULT_USER_DATA']) {
 function resolveAria2Path(): string {
   return app.isPackaged
     ? join(process.resourcesPath, 'bin', 'aria2c.exe')
-    : join(app.getAppPath(), 'resources', 'bin', 'aria2c.exe')
+    : join(app.getAppPath(), 'resources', 'aria2', process.arch, 'aria2c.exe')
 }
 
 function resolveSevenZipPath(): string {
